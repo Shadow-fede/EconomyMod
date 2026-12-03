@@ -1,0 +1,48 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+base {
+	archivesName = project.name
+}
+
+repositories {
+	mavenCentral()
+	// Common Economy API (eu.pb4)
+	maven { url = 'https://maven.nucleoid.xyz/' }
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// API economia comune: solo per compilare. A runtime è fornita (jar-in-jar) da Savs Common Economy,
+	// includerne un'altra copia potrebbe sostituire quella di Savs.
+	compileOnly "eu.pb4:common-economy-api:${project.common_economy_api_version}"
+
+	// API permessi di LuckPerms: solo per compilare, NON inclusa nel jar (la fornisce LuckPerms).
+	compileOnly "me.lucko:fabric-permissions-api:${project.fabric_permissions_api_version}"
+
+	// Database SQLite: incluso nel jar della mod (jar-in-jar).
+	implementation "org.xerial:sqlite-jdbc:${project.sqlite_jdbc_version}"
+	include "org.xerial:sqlite-jdbc:${project.sqlite_jdbc_version}"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}

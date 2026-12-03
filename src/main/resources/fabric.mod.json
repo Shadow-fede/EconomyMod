@@ -1,0 +1,23 @@
+{
+	"schemaVersion": 1,
+	"id": "economymod",
+	"version": "${version}",
+	"name": "EconomyMod",
+	"description": "Player shops, global server shops and an auction house with GUIs. Currency: Savs Common Economy (Common Economy API).",
+	"authors": ["EconomyMod"],
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["dev.economymod.EconomyMod"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*",
+		"savs-common-economy": "*"
+	},
+	"recommends": {
+		"luckperms": "*"
+	}
+}
