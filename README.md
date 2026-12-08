@@ -1,7 +1,7 @@
 # EconomyMod (Fabric, Minecraft 26.3)
 
 Mod **solo lato server** (i client vanilla possono collegarsi senza installarla) che gestisce l'economia del server:
-negozi dei giocatori, negozi globali gestiti dagli admin e casa d'aste, tutto con GUI. GUI, messaggi e comandi sono in inglese.
+negozi dei giocatori, negozi globali gestiti dagli admin, casa d'aste e scambi tra giocatori, tutto con GUI. GUI, messaggi e comandi sono in inglese.
 
 **Requisiti** (cartella `mods/`): Fabric Loader ≥ 0.20.1, Fabric API, **Savs Common Economy** (fornisce la valuta tramite la
 Common Economy API di Patbox). Consigliato **LuckPerms** per permessi e limiti.
@@ -23,6 +23,7 @@ Il driver SQLite è incluso nel jar; la Common Economy API e la fabric-permissio
 | `/ah` (alias `/auction`) | casa d'aste |
 | `/ah sell` · `/ah sell <price> <duration> [quantity]` | crea un'asta (GUI, oppure rapida con l'oggetto in mano; durate `30m`, `2h`, `1d12h`) |
 | `/ah view <id>` · `bid <id> <amount>` · `mine` · `cancel <id>` | dettagli, offerta, le tue aste, annullamento |
+| `/trade [player]` · `accept [player]` · `deny [player]` · `cancel` | scambio diretto di oggetti e denaro tra due giocatori |
 | `/collect` | Collection box: oggetti da ritirare |
 | `/economymod reload` · `log [player]` · `check` | ricarica config, registro transazioni, diagnostica (valuta, oggetti, database) |
 
@@ -58,6 +59,21 @@ Il driver SQLite è incluso nel jar; la Common Economy API e la fabric-permissio
 - A fine asta: il vincitore trova gli oggetti nella Collection box, il venditore riceve il denaro meno `auctionTaxPercent`.
   Senza offerte gli oggetti tornano al venditore. Il venditore può annullare solo se non ci sono offerte (i moderatori sempre, con rimborso).
 
+### Scambi tra giocatori
+- `/trade <player>` invia una richiesta (scade dopo `tradeRequestTimeoutSeconds`); l'altro giocatore riceve in chat i pulsanti
+  **Accept** / **Decline** (`/trade accept [player]`, `/trade deny [player]`). `/trade` senza argomenti apre l'elenco dei giocatori
+  online (anche dal pulsante "Trade with a player" in `/market`). `/trade cancel` ritira la richiesta o annulla lo scambio.
+  Se due giocatori si mandano la richiesta a vicenda, lo scambio parte subito.
+- **GUI**: a sinistra la tua offerta (20 slot), a destra quella dell'altro. Clic su un oggetto dell'inventario = offri la pila
+  (clic destro = un oggetto alla volta); clic su un tuo oggetto offerto = riprendilo. Lingotto d'oro = denaro offerto
+  (clic sinistro = importo in chat, destro = azzera).
+- **Conferma**: entrambi premono "Click when ready"; parte un conto alla rovescia di `tradeCountdownSeconds` e poi lo scambio avviene
+  tutto insieme. **Qualsiasi modifica alle offerte annulla entrambe le conferme** (anti-truffa).
+- Chiudere la GUI, disconnettersi, morire o lo spegnimento del server annullano lo scambio: gli oggetti tornano al proprietario
+  (o nella Collection box se non è online/l'inventario è pieno).
+- Gli oggetti offerti sono custoditi nel database (`trade_escrow`): dopo un crash vengono restituiti nella Collection box all'avvio.
+  Il denaro viene prelevato solo al completamento. Ogni scambio è registrato (`TRADE_ITEM`, `TRADE_MONEY` in `/economymod log`).
+
 ### Collection box
 `/collect`: aste vinte o scadute, scorte di negozi eliminati, acquisti che non entravano nell'inventario. All'accesso viene ricordato.
 
@@ -75,6 +91,7 @@ Se un nodo non è impostato vale il livello op di fallback indicato (modificabil
 | `economymod.auction.use` | vedere le aste e fare offerte | tutti |
 | `economymod.auction.sell` | creare aste | tutti |
 | `economymod.auction.admin` | annullare qualsiasi asta | op 3 |
+| `economymod.trade` | scambiare con altri giocatori (`/trade`) | tutti |
 | `economymod.admin` | `/economymod reload`, `/economymod log [player]`, `/economymod check` | op 3 |
 | `economymod.bypass.shoplimit` | negozi (100) e offerte (225) illimitati | op 4 |
 | `economymod.bypass.auctionlimit` | aste attive illimitate (100) | op 4 |
@@ -111,6 +128,9 @@ scrivere con la virgola o con il punto (`12,50` = `12.50`); niente separatori de
 | `auctionAntiSnipeSeconds` | 30 | prolungamento anti-cecchino (0 = off) |
 | `auctionMaxQuantity` | 2304 | oggetti massimi per asta |
 | `auctionBroadcast` | true | annuncia le nuove aste in chat |
+| `tradeRequestTimeoutSeconds`, `tradeCountdownSeconds` | 60, 3 | scadenza delle richieste di scambio e conto alla rovescia finale |
+| `tradeMaxDistance` | 0 | distanza massima per avviare uno scambio (0 = illimitata, anche tra dimensioni) |
+| `tradeRespectBlacklist` | true | applica `blacklistedItems` anche agli scambi |
 | `blacklistedItems` | bedrock, barrier, … | oggetti non vendibili/astabili |
 | `logTransactions`, `chatInputTimeoutSeconds` | true, 60 | registro e timeout dell'input in chat (scrivi `cancel` per annullare) |
 | `*PermissionLevel` | vedi tabella permessi | livelli op di fallback |
@@ -123,6 +143,6 @@ scrivere con la virgola o con il punto (`12,50` = `12.50`); niente separatori de
 - **Oggetti completi**: gli ItemStack sono salvati come NBT binario con tutti i componenti e la DataVersion di Minecraft;
   dopo un aggiornamento del gioco vengono convertiti con il DataFixer vanilla.
 - **Denaro mai perso**: se un versamento a un giocatore fallisce viene salvato tra i pagamenti in sospeso e riprovato al suo accesso.
-- Tabelle: `player_shops`, `shop_listings`, `admin_shops`, `admin_shop_items`, `auctions` (anche lo storico), `collection`,
+- Tabelle: `player_shops`, `shop_listings`, `admin_shops`, `admin_shop_items`, `auctions` (anche lo storico), `collection`, `trade_escrow`,
   `pending_payments`, `transactions` (registro consultabile con `/economymod log`). Schema versionato per le migrazioni.
 - I dati sono tenuti in memoria e letti all'avvio, quindi le GUI non interrogano il database a ogni clic.

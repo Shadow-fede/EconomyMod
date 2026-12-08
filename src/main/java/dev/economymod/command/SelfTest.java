@@ -62,7 +62,11 @@ final class SelfTest {
 			boolean dbGood = rows.size() == 1 && rows.getFirst().count == 3 && ItemStack.isSameItemSameComponents(rows.getFirst().item, sword);
 			Database.get().updateCollectionCount(id, 0);
 			dbGood &= Database.get().collectionCount(fake) == 0;
-			report(src, dbGood, "Database: write/read/delete " + (dbGood ? "correct" : "WRONG"));
+			// Trade escrow table (schema v2)
+			long escrow = Database.get().insertEscrow(fake, sword, 1);
+			dbGood &= escrow > 0;
+			Database.get().updateEscrowCount(escrow, 0);
+			report(src, dbGood, "Database: write/read/delete (incl. trade escrow) " + (dbGood ? "correct" : "WRONG"));
 			if (dbGood) ok++; else fail++;
 		} catch (Exception e) {
 			report(src, false, "Error: " + e);

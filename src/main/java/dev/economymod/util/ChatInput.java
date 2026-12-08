@@ -19,14 +19,19 @@ import java.util.function.Consumer;
 public final class ChatInput {
 	private ChatInput() {}
 
-	private record Pending(Consumer<String> onInput, Runnable onCancel, long expiresAt) {}
+	private record Pending(Consumer<String> onInput, Runnable onCancel, Runnable onTimeout, long expiresAt) {}
 
 	private static final Map<UUID, Pending> pending = new ConcurrentHashMap<>();
 
 	public static void request(ServerPlayer player, String prompt, Consumer<String> onInput, Runnable onCancel) {
+		request(player, prompt, onInput, onCancel, null);
+	}
+
+	/** Like {@link #request(ServerPlayer, String, Consumer, Runnable)}, with an action to run if the time runs out. */
+	public static void request(ServerPlayer player, String prompt, Consumer<String> onInput, Runnable onCancel, Runnable onTimeout) {
 		player.closeContainer();
 		int timeout = Math.max(10, ModConfig.get().chatInputTimeoutSeconds);
-		pending.put(player.getUUID(), new Pending(onInput, onCancel, System.currentTimeMillis() + timeout * 1000L));
+		pending.put(player.getUUID(), new Pending(onInput, onCancel, onTimeout, System.currentTimeMillis() + timeout * 1000L));
 		player.sendSystemMessage(Msg.prefix().append(Component.literal(prompt).withStyle(ChatFormatting.YELLOW)));
 		player.sendSystemMessage(Msg.info("Type it in chat (other players won't see it) or type 'cancel'. You have " + timeout + " seconds."));
 	}
@@ -61,7 +66,17 @@ public final class ChatInput {
 			if (e.getValue().expiresAt() <= now) {
 				it.remove();
 				ServerPlayer p = dev.economymod.economy.Eco.server().getPlayerList().getPlayer(e.getKey());
-				if (p != null) p.sendSystemMessage(Msg.err("Time is up: operation cancelled."));
+				if (p != null) {
+					p.sendSystemMessage(Msg.err("Time is up: operation cancelled."));
+					Runnable r = e.getValue().onTimeout();
+					if (r != null) {
+						try {
+							r.run();
+						} catch (Exception ex) {
+							EconomyMod.LOGGER.error("Error while handling chat input timeout", ex);
+						}
+					}
+				}
 			}
 		}
 	}

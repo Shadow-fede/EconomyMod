@@ -64,6 +64,16 @@ public class ModConfig {
 	/** Annuncia in chat le nuove aste. */
 	public boolean auctionBroadcast = true;
 
+	// --- Trade between players ---
+	/** Seconds before a trade request expires. */
+	public int tradeRequestTimeoutSeconds = 60;
+	/** Countdown (seconds) after both players are ready; any change stops it (0 = immediate). */
+	public int tradeCountdownSeconds = 3;
+	/** Maximum distance between the two players to start a trade (0 = unlimited, any dimension). */
+	public double tradeMaxDistance = 0;
+	/** Apply blacklistedItems to trades too. */
+	public boolean tradeRespectBlacklist = true;
+
 	// --- Generale ---
 	/** Oggetti che non si possono vendere né mettere all'asta (es. "minecraft:bedrock"). */
 	public List<String> blacklistedItems = new ArrayList<>(List.of("minecraft:bedrock", "minecraft:barrier",
@@ -80,6 +90,7 @@ public class ModConfig {
 	public int adminShopUsePermissionLevel = 0;
 	public int auctionUsePermissionLevel = 0;
 	public int auctionSellPermissionLevel = 0;
+	public int tradePermissionLevel = 0;
 	/** Gestione negozi globali, moderazione negozi/aste, reload. */
 	public int adminPermissionLevel = 3;
 	/** Bypass dei limiti e delle tasse. */

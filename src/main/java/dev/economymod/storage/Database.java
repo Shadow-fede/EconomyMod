@@ -24,7 +24,7 @@ import java.util.*;
  * Tutti i metodi vanno chiamati dal thread del server.
  */
 public final class Database {
-	private static final int SCHEMA_VERSION = 1;
+	private static final int SCHEMA_VERSION = 2;
 	private static Database instance;
 
 	private final Connection conn;
@@ -172,6 +172,16 @@ public final class Database {
 						  amount INTEGER NOT NULL DEFAULT 0)""");
 				exec("CREATE INDEX IF NOT EXISTS idx_transactions_actor ON transactions(actor)");
 				exec("CREATE INDEX IF NOT EXISTS idx_transactions_target ON transactions(target)");
+			}
+			if (version < 2) {
+				// Items placed in an open trade: kept here until the trade ends, so a crash never loses them
+				exec("""
+						CREATE TABLE IF NOT EXISTS trade_escrow (
+						  id INTEGER PRIMARY KEY AUTOINCREMENT,
+						  owner TEXT NOT NULL,
+						  item BLOB NOT NULL,
+						  count INTEGER NOT NULL,
+						  created INTEGER NOT NULL)""");
 			}
 			exec("PRAGMA user_version = " + SCHEMA_VERSION);
 		});
@@ -406,6 +416,36 @@ public final class Database {
 	public void updateCollectionCount(long id, int count) {
 		if (count <= 0) update("DELETE FROM collection WHERE id=?", id);
 		else update("UPDATE collection SET count=? WHERE id=?", count, id);
+	}
+
+	// ---------------------------------------------------------------- trade escrow
+
+	public long insertEscrow(UUID owner, ItemStack item, int count) {
+		return insert("INSERT INTO trade_escrow(owner, item, count, created) VALUES (?,?,?,?)",
+				owner, item, count, System.currentTimeMillis());
+	}
+
+	public void updateEscrowCount(long id, int count) {
+		if (count <= 0) update("DELETE FROM trade_escrow WHERE id=?", id);
+		else update("UPDATE trade_escrow SET count=? WHERE id=?", count, id);
+	}
+
+	/**
+	 * Moves leftover escrow rows (trades interrupted by a crash) to their owners' collection box.
+	 * Returns the number of rows recovered.
+	 */
+	public int recoverEscrow(String source) {
+		record Row(long id, UUID owner, ItemStack item, int count) {}
+		List<Row> rows = query("SELECT * FROM trade_escrow ORDER BY id", rs -> new Row(rs.getLong("id"),
+				uuid(rs.getString("owner")), item(rs, "item"), rs.getInt("count")));
+		if (rows.isEmpty()) return 0;
+		transaction(() -> {
+			for (Row r : rows) {
+				if (!r.item().isEmpty()) insertCollection(r.owner(), r.item(), r.count(), source);
+				update("DELETE FROM trade_escrow WHERE id=?", r.id());
+			}
+		});
+		return rows.size();
 	}
 
 	// ---------------------------------------------------------------- pagamenti in sospeso

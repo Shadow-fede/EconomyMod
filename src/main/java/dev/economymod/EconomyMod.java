@@ -7,6 +7,7 @@ import dev.economymod.service.AdminShopService;
 import dev.economymod.service.AuctionService;
 import dev.economymod.service.Mailbox;
 import dev.economymod.service.ShopService;
+import dev.economymod.service.TradeService;
 import dev.economymod.storage.Database;
 import dev.economymod.util.ChatInput;
 import net.fabricmc.api.ModInitializer;
@@ -35,7 +36,11 @@ public class EconomyMod implements ModInitializer {
 			ShopService.load();
 			AdminShopService.load();
 			AuctionService.load();
+			TradeService.recover();
 			ready = true;
+		});
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			if (ready) TradeService.cancelAll();
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ready = false;
@@ -50,7 +55,10 @@ public class EconomyMod implements ModInitializer {
 			ShopService.refreshOwnerName(handler.player);
 			Mailbox.notifyPending(handler.player);
 		});
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ChatInput.cancel(handler.player.getUUID()));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			ChatInput.cancel(handler.player.getUUID());
+			if (ready) TradeService.onDisconnect(handler.player);
+		});
 
 		// Le risposte alle richieste di input (prezzi, nomi) non vengono mostrate in chat
 		ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) ->
@@ -60,6 +68,7 @@ public class EconomyMod implements ModInitializer {
 			if (!ready || ++tickCounter % 20 != 0) return;
 			ChatInput.tick();
 			AuctionService.tick(server);
+			TradeService.tick();
 		});
 
 		LOGGER.info("EconomyMod loaded");

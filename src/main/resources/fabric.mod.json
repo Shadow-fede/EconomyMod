@@ -3,7 +3,7 @@
 	"id": "economymod",
 	"version": "${version}",
 	"name": "EconomyMod",
-	"description": "Player shops, global server shops and an auction house with GUIs. Currency: Savs Common Economy (Common Economy API).",
+	"description": "Player shops, global server shops, an auction house and player-to-player trades with GUIs. Currency: Savs Common Economy (Common Economy API).",
 	"authors": ["EconomyMod"],
 	"license": "MIT",
 	"environment": "*",

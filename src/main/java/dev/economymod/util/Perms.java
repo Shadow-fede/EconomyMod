@@ -29,6 +29,7 @@ public final class Perms {
 	public static final String AUCTION_USE = "economymod.auction.use";
 	public static final String AUCTION_SELL = "economymod.auction.sell";
 	public static final String AUCTION_ADMIN = "economymod.auction.admin";
+	public static final String TRADE = "economymod.trade";
 	public static final String ADMIN = "economymod.admin";
 	public static final String BYPASS_SHOP_LIMIT = "economymod.bypass.shoplimit";
 	public static final String BYPASS_AUCTION_LIMIT = "economymod.bypass.auctionlimit";

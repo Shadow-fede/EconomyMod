@@ -17,6 +17,7 @@ import dev.economymod.model.PlayerShop;
 import dev.economymod.service.AdminShopService;
 import dev.economymod.service.AuctionService;
 import dev.economymod.service.ShopService;
+import dev.economymod.service.TradeService;
 import dev.economymod.storage.Database;
 import dev.economymod.util.ItemUtil;
 import dev.economymod.util.Msg;
@@ -39,7 +40,7 @@ import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 /**
- * Commands: /market, /shops, /playershop (/pshop), /servershop, /ah (/auction), /collect, /economymod.
+ * Commands: /market, /shops, /playershop (/pshop), /servershop, /ah (/auction), /trade, /collect, /economymod.
  * "/shop", "/sell" and "/worth" are left to Savs Common Economy (its chest shops).
  */
 public final class MarketCommands {
@@ -71,6 +72,7 @@ public final class MarketCommands {
 		alias(d, MarketCommands::serverShop, "servershop");
 		alias(d, MarketCommands::auction, "ah", "auction");
 		alias(d, MarketCommands::collect, "collect");
+		alias(d, MarketCommands::trade, "trade");
 		d.register(admin());
 	}
 
@@ -279,6 +281,40 @@ public final class MarketCommands {
 		}
 		int q = quantity > 0 ? quantity : held.getCount();
 		AuctionService.create(p, held.copy(), q, price, duration);
+	}
+
+	// ---------------------------------------------------------------- /trade
+
+	private static final SuggestionProvider<CommandSourceStack> REQUESTERS = (ctx, b) -> {
+		ServerPlayer p = ctx.getSource().getPlayer();
+		return SharedSuggestionProvider.suggest(p == null ? List.<String>of() : TradeService.incomingNames(p.getUUID()), b);
+	};
+
+	private static final SuggestionProvider<CommandSourceStack> OTHER_PLAYERS = (ctx, b) -> {
+		ServerPlayer self = ctx.getSource().getPlayer();
+		return SharedSuggestionProvider.suggest(ctx.getSource().getServer().getPlayerList().getPlayers().stream()
+				.filter(p -> self == null || !p.getUUID().equals(self.getUUID())).map(ServerPlayer::getPlainTextName), b);
+	};
+
+	private static LiteralArgumentBuilder<CommandSourceStack> trade(String name) {
+		return literal(name).requires(Perms.require(Perms.TRADE, () -> ModConfig.get().tradePermissionLevel))
+				.executes(ctx -> run(ctx, p -> TradePlayersMenu.open(p, 0)))
+				.then(literal("accept")
+						.executes(ctx -> run(ctx, p -> TradeService.accept(p, null)))
+						.then(argument("player", StringArgumentType.word()).suggests(REQUESTERS)
+								.executes(ctx -> run(ctx, p -> TradeService.accept(p, StringArgumentType.getString(ctx, "player"))))))
+				.then(literal("deny")
+						.executes(ctx -> run(ctx, p -> TradeService.deny(p, null)))
+						.then(argument("player", StringArgumentType.word()).suggests(REQUESTERS)
+								.executes(ctx -> run(ctx, p -> TradeService.deny(p, StringArgumentType.getString(ctx, "player"))))))
+				.then(literal("cancel").executes(ctx -> run(ctx, TradeService::cancel)))
+				.then(argument("player", StringArgumentType.word()).suggests(OTHER_PLAYERS)
+						.executes(ctx -> run(ctx, p -> {
+							String n = StringArgumentType.getString(ctx, "player");
+							ServerPlayer target = p.level().getServer().getPlayerList().getPlayerByName(n);
+							if (target == null) p.sendSystemMessage(Msg.err(n + " is not online."));
+							else TradeService.request(p, target);
+						})));
 	}
 
 	// ---------------------------------------------------------------- /collect
