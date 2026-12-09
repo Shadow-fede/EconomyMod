@@ -19,9 +19,9 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 
 /**
- * Serializza gli ItemStack (con tutti i componenti: incantesimi, nomi, contenuto shulker...) in NBT binario.
- * Ogni blob contiene la DataVersion di Minecraft: dopo un aggiornamento del gioco gli oggetti vengono
- * convertiti con il DataFixer vanilla, come avviene per i bauli nel mondo.
+ * Serializes ItemStacks (with all components: enchantments, names, shulker contents...) to binary NBT.
+ * Every blob contains the Minecraft DataVersion: after a game update the items are
+ * converted with the vanilla DataFixer, just like chests in the world.
  */
 public final class ItemCodec {
 	private ItemCodec() {}
@@ -38,7 +38,7 @@ public final class ItemCodec {
 		return SharedConstants.getCurrentVersion().dataVersion().version();
 	}
 
-	/** Codifica una copia dell'oggetto con quantità 1 (la quantità si salva a parte). */
+	/** Encodes a copy of the item with count 1 (the count is stored separately). */
 	public static byte[] encode(ItemStack stack) {
 		if (stack == null || stack.isEmpty()) return null;
 		Tag item = ItemStack.CODEC.encodeStart(ops, stack.copyWithCount(1)).getOrThrow();
@@ -54,7 +54,7 @@ public final class ItemCodec {
 		}
 	}
 
-	/** Decodifica un oggetto (quantità 1); restituisce EMPTY se non leggibile. */
+	/** Decodes an item (count 1); returns EMPTY if unreadable. */
 	public static ItemStack decode(byte[] data) {
 		if (data == null || data.length == 0) return ItemStack.EMPTY;
 		try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(data))) {

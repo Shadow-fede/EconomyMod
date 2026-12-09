@@ -51,6 +51,11 @@ public final class MarketMenu extends BaseMenu {
 			set(16, Icons.of(Items.ANVIL, "Create an auction", ChatFormatting.GOLD,
 					Icons.line("Auction an item from your inventory", ChatFormatting.GRAY)), cl -> AuctionCreate.open(player));
 		}
+		if (Perms.check(player, Perms.TRADE, c.tradePermissionLevel)) {
+			set(20, Icons.of(Items.EMERALD_BLOCK, "Trade with a player", ChatFormatting.GREEN,
+					Icons.line("Exchange items and money safely", ChatFormatting.GRAY),
+					Icons.line("Click to choose a player", ChatFormatting.YELLOW)), cl -> TradePlayersMenu.open(player, 0));
+		}
 		int pending = Mailbox.count(player.getUUID());
 		set(22, Icons.of(Items.HOPPER, "Collection box" + (pending > 0 ? " (" + pending + ")" : ""),
 				pending > 0 ? ChatFormatting.GREEN : ChatFormatting.GRAY,

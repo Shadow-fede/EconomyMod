@@ -5,9 +5,9 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Negozio globale del server (scorte infinite), gestito dagli admin. */
+/** Global server shop (infinite stock), managed by admins. */
 public final class AdminShop {
-	/** Identificativo usato nei comandi (minuscolo). */
+	/** Identifier used in commands (lowercase). */
 	public final String id;
 	public String displayName;
 	public ItemStack icon;

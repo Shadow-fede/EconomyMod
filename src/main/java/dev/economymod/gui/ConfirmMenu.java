@@ -8,7 +8,7 @@ import net.minecraft.world.item.Items;
 
 import java.util.function.Consumer;
 
-/** Richiesta di conferma per le azioni irreversibili. */
+/** Confirmation prompt for irreversible actions. */
 public final class ConfirmMenu extends BaseMenu {
 	private final ItemStack subject;
 	private final String question;

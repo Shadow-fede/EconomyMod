@@ -19,14 +19,14 @@ import java.math.BigInteger;
 import java.util.UUID;
 
 /**
- * Ponte verso la valuta (Savs Common Economy tramite la Common Economy API).
- * Tutti gli importi interni sono {@code long} nell'unità grezza della valuta (per Savs: centesimi);
- * la conversione da/verso testo la fa la valuta stessa.
+ * Bridge to the currency (Savs Common Economy through the Common Economy API).
+ * All internal amounts are {@code long} in the currency's raw unit (for Savs: cents);
+ * conversion from/to text is done by the currency itself.
  */
 public final class Eco {
 	private Eco() {}
 
-	/** Esito di un prelievo. */
+	/** Result of a withdrawal. */
 	public record Result(boolean success, Component message) {
 		static Result ok() {
 			return new Result(true, Component.empty());
@@ -79,7 +79,7 @@ public final class Eco {
 		return currency() != null;
 	}
 
-	// ---------------- Formattazione ----------------
+	// ---------------- Formatting ----------------
 
 	public static String format(long amount) {
 		EconomyCurrency c = currency();
@@ -92,10 +92,10 @@ public final class Eco {
 	}
 
 	/**
-	 * Normalizza un importo scritto dall'utente o prodotto da {@link #format}: accetta "12,50", "12.50",
-	 * "$1.234,56", "1,234.56". Il separatore decimale è l'ultimo tra punto e virgola; l'altro è delle migliaia.
-	 * Necessario perché Savs formatta con la virgola (locale italiano) ma il suo parser la scarta,
-	 * trasformando "12,50" in 1250.
+	 * Normalizes an amount typed by the user or produced by {@link #format}: accepts "12,50", "12.50",
+	 * "$1.234,56", "1,234.56". The decimal separator is the last of dot and comma; the other one separates thousands.
+	 * Needed because Savs formats with a comma (Italian locale) but its parser drops it,
+	 * turning "12,50" into 1250.
 	 */
 	static String normalize(String text) {
 		String s = text.trim().replaceAll("[^0-9.,\\-]", "");
@@ -106,12 +106,12 @@ public final class Eco {
 		} else if (comma >= 0) {
 			s = s.replace(',', '.');
 		}
-		// Più punti rimasti (es. "1.234.567"): sono separatori delle migliaia
+		// Several dots left (e.g. "1.234.567"): they are thousands separators
 		if (s.indexOf('.') != s.lastIndexOf('.')) s = s.replace(".", "");
 		return s;
 	}
 
-	/** Converte un importo testuale ("10", "2,50", "2.50") nell'unità grezza; -1 se non valido o non positivo. */
+	/** Parses a text amount ("10", "2,50", "2.50") into the raw unit; -1 if invalid or not positive. */
 	public static long parse(String text) {
 		EconomyCurrency c = currency();
 		if (c == null || text == null || text.isBlank()) return -1;
@@ -126,19 +126,19 @@ public final class Eco {
 		}
 	}
 
-	/** Come {@link #parse} ma con un valore di riserva (per i valori della config). */
+	/** Like {@link #parse} but with a fallback value (for config values). */
 	public static long parseOr(String text, long fallback) {
 		long v = parse(text);
 		return v < 0 ? fallback : v;
 	}
 
-	/** Valore grezzo di "1" unità di valuta (per Savs: 100). */
+	/** Raw value of "1" currency unit (for Savs: 100). */
 	public static long unit() {
 		long u = parse("1");
 		return u > 0 ? u : 1;
 	}
 
-	// ---------------- Conti ----------------
+	// ---------------- Accounts ----------------
 
 	private static EconomyAccount account(UUID id, String name) {
 		EconomyCurrency c = currency();
@@ -162,7 +162,7 @@ public final class Eco {
 		return balance(player) >= amount;
 	}
 
-	/** Preleva denaro da un giocatore online. */
+	/** Withdraws money from an online player. */
 	public static Result withdraw(ServerPlayer player, long amount) {
 		if (amount <= 0) return Result.ok();
 		EconomyAccount a = account(player.getUUID(), player.getPlainTextName());
@@ -179,8 +179,8 @@ public final class Eco {
 	}
 
 	/**
-	 * Versa denaro a un giocatore, anche offline. Se il provider rifiuta, l'importo viene salvato come
-	 * pagamento in sospeso e riprovato al prossimo accesso del giocatore: il denaro non si perde mai.
+	 * Deposits money to a player, even offline. If the provider refuses, the amount is saved as a
+	 * pending payment and retried at the player's next login: money is never lost.
 	 */
 	public static boolean deposit(UUID id, String name, long amount, String reason) {
 		if (amount <= 0) return true;
@@ -201,7 +201,7 @@ public final class Eco {
 		}
 	}
 
-	/** Riprova i pagamenti in sospeso di un giocatore (all'accesso). */
+	/** Retries a player's pending payments (on login). */
 	public static void flushPending(ServerPlayer player) {
 		for (Database.PendingPayment p : Database.get().pendingPayments(player.getUUID())) {
 			if (tryDeposit(player.getUUID(), player.getPlainTextName(), p.amount())) {
@@ -211,7 +211,7 @@ public final class Eco {
 		}
 	}
 
-	/** Importo trattenuto come tassa (arrotondato per difetto). */
+	/** Amount withheld as tax (rounded down). */
 	public static long tax(long amount, double percent) {
 		if (percent <= 0) return 0;
 		return (long) Math.floor(amount * Math.min(percent, 100.0) / 100.0);

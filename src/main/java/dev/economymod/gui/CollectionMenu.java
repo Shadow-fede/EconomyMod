@@ -12,7 +12,7 @@ import net.minecraft.world.item.Items;
 
 import java.util.List;
 
-/** Oggetti da ritirare: clic per prenderli (quanti ne entrano nell'inventario). */
+/** Items to collect: click to take them (as many as fit in the inventory). */
 public final class CollectionMenu extends PagedMenu<CollectionEntry> {
 	private List<CollectionEntry> cache;
 

@@ -12,7 +12,7 @@ import net.minecraft.world.item.component.ItemLore;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Costruzione delle icone delle GUI. */
+/** Builds the GUI icons. */
 public final class Icons {
 	private Icons() {}
 
@@ -22,7 +22,7 @@ public final class Icons {
 		return c.withStyle(s -> s.withItalic(false));
 	}
 
-	/** Icona semplice con nome e righe descrittive. */
+	/** Simple icon with a name and description lines. */
 	public static ItemStack of(Item item, String name, ChatFormatting color, Component... lore) {
 		return of(new ItemStack(item), name, color, List.of(lore));
 	}
@@ -35,8 +35,8 @@ public final class Icons {
 	}
 
 	/**
-	 * Copia di un oggetto reale (mantiene nome, incantesimi, ecc.) con righe aggiuntive in coda alla descrizione.
-	 * La quantità mostrata è limitata alla dimensione massima della pila.
+	 * Copy of a real item (keeps name, enchantments, etc.) with extra lines appended to the description.
+	 * The displayed count is capped at the maximum stack size.
 	 */
 	public static ItemStack withLore(ItemStack base, int displayCount, List<Component> extra) {
 		ItemStack stack = base.copyWithCount(Math.clamp(displayCount, 1, Math.max(1, base.getMaxStackSize())));

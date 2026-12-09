@@ -9,8 +9,8 @@ import net.minecraft.world.entity.Entity;
 import java.util.Optional;
 
 /**
- * Unico punto che usa fabric-permissions-api (fornita da LuckPerms). Viene caricata solo se la
- * libreria è presente (vedi {@link Perms#API_PRESENT}). Si usano solo metodi presenti in tutte le 0.7.x.
+ * The only place that uses fabric-permissions-api (provided by LuckPerms). It is loaded only if the
+ * library is present (see {@link Perms#API_PRESENT}). Only methods available in every 0.7.x release are used.
  */
 final class PermissionBridge {
 	private PermissionBridge() {}

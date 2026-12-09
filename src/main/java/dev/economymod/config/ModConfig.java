@@ -14,75 +14,86 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Configurazione globale, salvata in config/economymod.json.
- * Gli importi in denaro sono stringhe nel formato della valuta (es. "10" o "2.50") e vengono
- * convertiti dalla valuta stessa, così funzionano con qualsiasi provider della Common Economy API.
+ * Global configuration, saved in config/economymod.json.
+ * Money amounts are strings in the currency's format (e.g. "10" or "2.50") and are
+ * parsed by the currency itself, so they work with any Common Economy API provider.
  */
 public class ModConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 	private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("economymod.json");
 
-	// --- Economia ---
-	/** Id del provider della Common Economy API (Savs Common Economy = "savs_common_economy"). */
+	// --- Economy ---
+	/** Common Economy API provider id (Savs Common Economy = "savs_common_economy"). */
 	public String economyProvider = "savs_common_economy";
-	/** Id della valuta usata. */
+	/** Id of the currency used. */
 	public String currency = "savs_common_economy:dollar";
 
-	// --- Negozi dei giocatori ---
-	/** Negozi per giocatore. Con LuckPerms: meta "economymod.max-shops" o nodi "economymod.shops.<n>". */
+	// --- Player shops ---
+	/** Shops per player. With LuckPerms: meta "economymod.max-shops" or nodes "economymod.shops.<n>". */
 	public int maxShopsPerPlayer = 1;
-	/** Offerte per negozio. Con LuckPerms: meta "economymod.max-listings" o nodi "economymod.listings.<n>". */
+	/** Listings per shop. With LuckPerms: meta "economymod.max-listings" or nodes "economymod.listings.<n>". */
 	public int maxListingsPerShop = 27;
-	/** Costo di creazione di un negozio ("0" = gratis). */
+	/** Cost of creating a shop ("0" = free). */
 	public String shopCreationCost = "0";
-	/** Percentuale trattenuta sulle vendite dei negozi dei giocatori. */
+	/** Percentage withheld from player shop sales. */
 	public double shopTaxPercent = 0.0;
-	/** Scorta massima di oggetti per singola offerta. */
+	/** Maximum stock of items per listing. */
 	public int maxStockPerListing = 100_000;
 	public int shopNameMaxLength = 24;
 
-	// --- Aste ---
-	/** Aste attive per giocatore. Con LuckPerms: meta "economymod.max-auctions" o nodi "economymod.auctions.<n>". */
+	// --- Auctions ---
+	/** Active auctions per player. With LuckPerms: meta "economymod.max-auctions" or nodes "economymod.auctions.<n>". */
 	public int maxAuctionsPerPlayer = 3;
-	/** Durate selezionabili nella GUI di creazione (in minuti). */
+	/** Durations selectable in the creation GUI (in minutes). */
 	public List<Integer> auctionDurationsMinutes = new ArrayList<>(List.of(30, 60, 180, 360, 720, 1440, 2880, 4320));
 	public int auctionMinDurationMinutes = 10;
 	public int auctionMaxDurationMinutes = 10_080;
 	public String auctionMinStartPrice = "1";
 	public String auctionMaxStartPrice = "100000000";
-	/** Tassa fissa pagata alla creazione dell'asta (non rimborsabile). */
+	/** Flat fee paid when creating an auction (non-refundable). */
 	public String auctionListingFee = "0";
-	/** Percentuale trattenuta al venditore alla chiusura dell'asta. */
+	/** Percentage withheld from the seller when the auction ends. */
 	public double auctionTaxPercent = 5.0;
-	/** Rilancio minimo: il maggiore tra la percentuale e l'importo fisso. */
+	/** Minimum bid increment: the greater of the percentage and the fixed amount. */
 	public double auctionMinBidIncrementPercent = 5.0;
 	public String auctionMinBidIncrement = "1";
-	/** Anti-cecchino: un'offerta negli ultimi N secondi estende l'asta a N secondi (0 = disattivo). */
+	/** Anti-snipe: a bid in the last N seconds extends the auction to N seconds (0 = off). */
 	public int auctionAntiSnipeSeconds = 30;
-	/** Quantità massima di oggetti in una singola asta. */
+	/** Maximum number of items in a single auction. */
 	public int auctionMaxQuantity = 2304;
-	/** Annuncia in chat le nuove aste. */
+	/** Announces new auctions in chat. */
 	public boolean auctionBroadcast = true;
 
-	// --- Generale ---
-	/** Oggetti che non si possono vendere né mettere all'asta (es. "minecraft:bedrock"). */
+	// --- Trade between players ---
+	/** Seconds before a trade request expires. */
+	public int tradeRequestTimeoutSeconds = 60;
+	/** Countdown (seconds) after both players are ready; any change stops it (0 = immediate). */
+	public int tradeCountdownSeconds = 3;
+	/** Maximum distance between the two players to start a trade (0 = unlimited, any dimension). */
+	public double tradeMaxDistance = 0;
+	/** Apply blacklistedItems to trades too. */
+	public boolean tradeRespectBlacklist = true;
+
+	// --- General ---
+	/** Items that can't be sold or auctioned (e.g. "minecraft:bedrock"). */
 	public List<String> blacklistedItems = new ArrayList<>(List.of("minecraft:bedrock", "minecraft:barrier",
 			"minecraft:command_block", "minecraft:structure_block", "minecraft:debug_stick"));
-	/** Registra tutte le transazioni nel database (tabella transactions). */
+	/** Logs every transaction in the database (transactions table). */
 	public boolean logTransactions = true;
-	/** Secondi per rispondere a una richiesta di input in chat. */
+	/** Seconds to answer a chat input request. */
 	public int chatInputTimeoutSeconds = 60;
 
-	// --- Permessi: livelli op di fallback (0=tutti, 1-4=op, 5=nessuno), usati se il nodo non è impostato ---
+	// --- Permissions: fallback op levels (0=everyone, 1-4=op, 5=nobody), used when the node is not set ---
 	public int marketPermissionLevel = 0;
 	public int shopUsePermissionLevel = 0;
 	public int shopCreatePermissionLevel = 0;
 	public int adminShopUsePermissionLevel = 0;
 	public int auctionUsePermissionLevel = 0;
 	public int auctionSellPermissionLevel = 0;
-	/** Gestione negozi globali, moderazione negozi/aste, reload. */
+	public int tradePermissionLevel = 0;
+	/** Server shop management, shop/auction moderation, reload. */
 	public int adminPermissionLevel = 3;
-	/** Bypass dei limiti e delle tasse. */
+	/** Bypass of limits and taxes. */
 	public int bypassPermissionLevel = 4;
 
 	private static ModConfig instance = new ModConfig();

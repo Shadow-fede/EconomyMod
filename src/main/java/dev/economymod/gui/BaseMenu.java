@@ -16,9 +16,9 @@ import net.minecraft.world.item.ItemStack;
 import java.util.function.IntFunction;
 
 /**
- * Base delle GUI lato server: un baule i cui oggetti sono pulsanti. Funziona con client vanilla.
- * Nessun oggetto può essere preso o spostato; i clic sull'inventario del giocatore vengono passati a
- * {@link #onInventoryClick} (per selezionare un oggetto da vendere).
+ * Base of the server-side GUIs: a chest whose items are buttons. Works with vanilla clients.
+ * No item can be taken or moved; clicks on the player's inventory are passed to
+ * {@link #onInventoryClick} (to select an item to sell).
  */
 public abstract class BaseMenu extends ChestMenu {
 	public enum Click {
@@ -65,7 +65,7 @@ public abstract class BaseMenu extends ChestMenu {
 		};
 	}
 
-	/** Apre una GUI: il menu viene creato e disegnato dalla factory. */
+	/** Opens a GUI: the menu is created and drawn by the factory. */
 	public static void open(ServerPlayer player, Component title, IntFunction<? extends BaseMenu> factory) {
 		player.openMenu(new SimpleMenuProvider((id, inv, p) -> {
 			BaseMenu m = factory.apply(id);
@@ -78,7 +78,7 @@ public abstract class BaseMenu extends ChestMenu {
 		return actions.length;
 	}
 
-	/** Disegna i pulsanti (chiamato dopo ogni azione). */
+	/** Draws the buttons (called after every action). */
 	protected abstract void draw();
 
 	public final void redraw() {
@@ -99,18 +99,18 @@ public abstract class BaseMenu extends ChestMenu {
 		set(slot, icon, null);
 	}
 
-	/** Riempie con pannelli grigi gli slot vuoti nell'intervallo [from, to). */
+	/** Fills the empty slots in the range [from, to) with gray panes. */
 	protected void fill(int from, int to) {
 		for (int i = from; i < to && i < actions.length; i++) {
 			if (box.getItem(i).isEmpty()) box.setItem(i, Icons.filler());
 		}
 	}
 
-	/** Clic su uno slot dell'inventario del giocatore (indice 0-35 dell'inventario). */
+	/** Click on a slot of the player's inventory (inventory index 0-35). */
 	protected void onInventoryClick(int inventorySlot, ItemStack stack, Click click) {
 	}
 
-	/** Chiamato una volta al secondo mentre la GUI è aperta (per i timer). */
+	/** Called once per second while the GUI is open (for timers). */
 	protected void onSecond() {
 	}
 
@@ -134,7 +134,7 @@ public abstract class BaseMenu extends ChestMenu {
 					}
 				} else if (slot >= actions.length && slot < slots.size()) {
 					int k = slot - actions.length;
-					int invSlot = k < 27 ? k + 9 : k - 27; // prima lo zaino (9-35), poi la hotbar (0-8)
+					int invSlot = k < 27 ? k + 9 : k - 27; // backpack first (9-35), then the hotbar (0-8)
 					onInventoryClick(invSlot, player.getInventory().getItem(invSlot), click);
 					if (player.containerMenu == this) redraw();
 				}

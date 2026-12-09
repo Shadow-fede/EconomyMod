@@ -4,7 +4,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.UUID;
 
-/** Asta. Gli oggetti sono custoditi dalla mod; l'offerta più alta è già stata prelevata all'offerente. */
+/** Auction. The items are held by the mod; the highest bid has already been withdrawn from the bidder. */
 public final class Auction {
 	public enum Status { ACTIVE, SOLD, EXPIRED, CANCELLED }
 
