@@ -74,6 +74,18 @@ public class ModConfig {
 	/** Apply blacklistedItems to trades too. */
 	public boolean tradeRespectBlacklist = true;
 
+	// --- Website leaderboard ---
+	/** Periodically writes the richest players to a JSON file read by the server website. */
+	public boolean leaderboardExportEnabled = true;
+	/** Output file; relative paths start from the server folder. */
+	public String leaderboardExportPath = "web-data/leaderboard.json";
+	/** Seconds between two exports (minimum 30). */
+	public int leaderboardExportIntervalSeconds = 300;
+	/** Number of players written to the file. */
+	public int leaderboardSize = 10;
+	/** Player names left out of the leaderboard (e.g. staff or test accounts). */
+	public List<String> leaderboardExclude = new ArrayList<>();
+
 	// --- General ---
 	/** Items that can't be sold or auctioned (e.g. "minecraft:bedrock"). */
 	public List<String> blacklistedItems = new ArrayList<>(List.of("minecraft:bedrock", "minecraft:barrier",
@@ -115,6 +127,10 @@ public class ModConfig {
 			instance.auctionDurationsMinutes = new ArrayList<>(List.of(60, 1440));
 		}
 		if (instance.blacklistedItems == null) instance.blacklistedItems = new ArrayList<>();
+		if (instance.leaderboardExclude == null) instance.leaderboardExclude = new ArrayList<>();
+		if (instance.leaderboardExportPath == null || instance.leaderboardExportPath.isBlank()) {
+			instance.leaderboardExportPath = "web-data/leaderboard.json";
+		}
 		save(); // scrive eventuali nuove chiavi
 	}
 

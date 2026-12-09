@@ -158,6 +158,19 @@ public final class Eco {
 		return b.bitLength() > 62 ? Long.MAX_VALUE : b.longValue();
 	}
 
+	/** Balance of any player, online or offline (raw unit). */
+	public static long balance(UUID id, String name) {
+		EconomyAccount a = account(id, name);
+		if (a == null) return 0;
+		try {
+			BigInteger b = a.balance();
+			return b.bitLength() > 62 ? Long.MAX_VALUE : b.longValue();
+		} catch (Exception e) {
+			EconomyMod.LOGGER.error("Unable to read the balance of {} ({})", name, id, e);
+			return 0;
+		}
+	}
+
 	public static boolean has(ServerPlayer player, long amount) {
 		return balance(player) >= amount;
 	}

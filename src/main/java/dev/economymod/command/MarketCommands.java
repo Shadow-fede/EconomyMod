@@ -16,6 +16,7 @@ import dev.economymod.model.Auction;
 import dev.economymod.model.PlayerShop;
 import dev.economymod.service.AdminShopService;
 import dev.economymod.service.AuctionService;
+import dev.economymod.service.LeaderboardExporter;
 import dev.economymod.service.ShopService;
 import dev.economymod.service.TradeService;
 import dev.economymod.storage.Database;
@@ -404,6 +405,16 @@ public final class MarketCommands {
 					return 1;
 				}))
 				.then(literal("check").executes(ctx -> SelfTest.run(ctx.getSource())))
+				.then(literal("leaderboard").executes(ctx -> {
+					int n = LeaderboardExporter.export(ctx.getSource().getServer());
+					if (n < 0) {
+						ctx.getSource().sendFailure(Msg.err("Economy system unavailable: leaderboard not exported."));
+						return 0;
+					}
+					String path = LeaderboardExporter.outputPath().toString();
+					ctx.getSource().sendSuccess(() -> Msg.ok("Leaderboard exported (" + n + " players) to " + path), true);
+					return 1;
+				}))
 				.then(literal("log")
 						.executes(ctx -> showLog(ctx.getSource(), null, "everyone"))
 						.then(argument("player", StringArgumentType.word()).suggests((c, b) ->
