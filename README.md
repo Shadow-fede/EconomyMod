@@ -6,7 +6,7 @@ player shops, global shops managed by admins, an auction house and player-to-pla
 **Requirements** (`mods/` folder): Fabric Loader ≥ 0.20.1, Fabric API, **Savs Common Economy** (provides the currency through
 Patbox's Common Economy API). **LuckPerms** is recommended for permissions and limits.
 
-Build: `./gradlew build` → `build/libs/economymod-1.0.0.jar`.
+Build: `./gradlew build` → `build/libs/economymod-1.0.1.jar`.
 The SQLite driver is bundled in the jar; the Common Economy API and fabric-permissions-api are **not** (Savs and LuckPerms provide them).
 
 ## Commands
