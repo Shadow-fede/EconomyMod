@@ -20,12 +20,15 @@ The SQLite driver is bundled in the jar; the Common Economy API and fabric-permi
 | `/servershop` | server shops |
 | `/servershop open <id>` · `create <id> [name]` · `edit <id>` · `delete <id>` | server shop management (admin) |
 | `/servershop add <id> <amount> <buy> <sell>` | adds the item in your hand (`-` or `0` disables buying/selling) |
+| `/servershop set <id> <item> <amount> <buy> <sell>` | adds an item by id, or updates its prices if already listed; works from the console (e.g. `servershop set ores minecraft:diamond 1 1200 400`) |
+| `/servershop icon <id> <item>` | sets the icon shown in the shop list (console too) |
 | `/ah` (alias `/auction`) | auction house |
 | `/ah sell` · `/ah sell <price> <duration> [quantity]` | creates an auction (GUI, or quick with the item in hand; durations `30m`, `2h`, `1d12h`) |
 | `/ah view <id>` · `bid <id> <amount>` · `mine` · `cancel <id>` | details, bid, your auctions, cancellation |
 | `/trade [player]` · `accept [player]` · `deny [player]` · `cancel` | direct exchange of items and money between two players |
 | `/collect` | collection box: items waiting to be collected |
 | `/economymod reload` · `log [player]` · `check` | reload the config, transaction log, diagnostics (currency, items, database) |
+| `/economymod leaderboard` | writes the website leaderboard file right away |
 
 `/shop`, `/sell` and `/worth` are left to Savs Common Economy, which uses them for its chest shops.
 
@@ -48,6 +51,14 @@ The SQLite driver is bundled in the jar; the Common Economy API and fabric-permi
 - Admins: **Edit mode** button (or `/servershop edit <id>`): click an item in your inventory → editor with
   quantity, buy price and sell price (0 = disabled). On items: click = edit, Q / Shift + left = move,
   Shift + right = remove. Rename, icon and deletion from the bottom bar.
+- **Ready-made price list**: [`scripts/import-shop-prices.sh`](scripts/import-shop-prices.sh) creates 4 shops (ores, blocks,
+  farming, mobs) with 93 items. Sell prices are the median of four public price lists (EssentialsX, queengooborg, Roukaysa,
+  finndo77); buy price = sell × `BUY_MULT` (default 3). Storage blocks are exactly 9× their item, so no buy-craft-sell loop
+  makes a profit. Running it again only updates the prices.
+  ```
+  SERVER_DIR=/path/to/server ./scripts/import-shop-prices.sh rcon      # needs mcrcon and enable-rcon=true
+  ./scripts/import-shop-prices.sh screen minecraft                     # or: tmux <target>, print
+  ```
 
 ### Auctions
 - `/ah` → Auction house (filters: all / mine / my bids; sort by ending time, newest, price). Timers update every second.
@@ -92,7 +103,7 @@ If a node is not set, the listed fallback op level applies (configurable: 0 = ev
 | `economymod.auction.sell` | creating auctions | everyone |
 | `economymod.auction.admin` | cancelling any auction | op 3 |
 | `economymod.trade` | trading with other players (`/trade`) | everyone |
-| `economymod.admin` | `/economymod reload`, `/economymod log [player]`, `/economymod check` | op 3 |
+| `economymod.admin` | `/economymod reload`, `/economymod log [player]`, `/economymod check`, `/economymod leaderboard` | op 3 |
 | `economymod.bypass.shoplimit` | unlimited shops (100) and listings (225) | op 4 |
 | `economymod.bypass.auctionlimit` | unlimited active auctions (100) | op 4 |
 
@@ -133,9 +144,26 @@ with a comma or a dot (`12,50` = `12.50`); avoid ambiguous thousands separators 
 | `tradeRespectBlacklist` | true | applies `blacklistedItems` to trades too |
 | `blacklistedItems` | bedrock, barrier, … | items that can't be sold or auctioned |
 | `logTransactions`, `chatInputTimeoutSeconds` | true, 60 | transaction log and chat input timeout (type `cancel` to abort) |
+| `leaderboardExportEnabled` | true | writes the richest players to a JSON file for the website |
+| `leaderboardExportPath` | `web-data/leaderboard.json` | output file (relative paths start from the server folder) |
+| `leaderboardExportIntervalSeconds`, `leaderboardSize` | 300, 10 | export interval (minimum 30) and number of players |
+| `leaderboardExclude` | `[]` | player names left out of the leaderboard |
 | `*PermissionLevel` | see the permissions table | fallback op levels |
 
 `/economymod reload` reloads the file.
+
+## Website leaderboard
+Every `leaderboardExportIntervalSeconds` (and with `/economymod leaderboard`) the mod writes the richest players to
+`leaderboardExportPath`:
+```json
+{ "updated": "2026-12-09T18:30:00Z",
+  "players": [ { "name": "Steve", "uuid": "…", "balance": 1234.5, "formatted": "$1,234.50" } ] }
+```
+- Balances are read through the Common Economy API, so any Savs storage backend works (JSON, SQLite, MySQL).
+- Players are those with a save file in `<world>/playerdata` and a known name (`usercache.json` or online).
+- Balances are collected on the server thread; the file is written on a background thread to a `.tmp` file
+  and then moved over the old one, so readers never see a half-written file. When sharing it with a Docker
+  container, mount the **folder**, not the single file.
 
 ## Data storage — `<world>/economymod/economy.db` (SQLite)
 - **Immediate, transactional writes**: every purchase, bid or change is saved right away (WAL). A server crash doesn't lose

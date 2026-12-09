@@ -5,6 +5,7 @@ import dev.economymod.config.ModConfig;
 import dev.economymod.economy.Eco;
 import dev.economymod.service.AdminShopService;
 import dev.economymod.service.AuctionService;
+import dev.economymod.service.LeaderboardExporter;
 import dev.economymod.service.Mailbox;
 import dev.economymod.service.ShopService;
 import dev.economymod.service.TradeService;
@@ -37,6 +38,7 @@ public class EconomyMod implements ModInitializer {
 			AdminShopService.load();
 			AuctionService.load();
 			TradeService.recover();
+			LeaderboardExporter.reset();
 			ready = true;
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
@@ -47,7 +49,7 @@ public class EconomyMod implements ModInitializer {
 			Database.close();
 		});
 
-		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> MarketCommands.register(dispatcher));
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> MarketCommands.register(dispatcher, registryAccess));
 
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
 			if (!ready) return;
@@ -69,6 +71,7 @@ public class EconomyMod implements ModInitializer {
 			ChatInput.tick();
 			AuctionService.tick(server);
 			TradeService.tick();
+			LeaderboardExporter.tick(server);
 		});
 
 		LOGGER.info("EconomyMod loaded");

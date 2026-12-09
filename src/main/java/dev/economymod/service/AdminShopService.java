@@ -88,6 +88,22 @@ public final class AdminShopService {
 		return i;
 	}
 
+	/**
+	 * Adds the item or, if the shop already sells the same item (same components) in the same lot size,
+	 * updates its prices. Returns null if the shop is full.
+	 */
+	public static AdminShopItem upsertItem(AdminShop shop, ItemStack template, int amount, long buy, long sell) {
+		for (AdminShopItem i : shop.items) {
+			if (i.amount == amount && ItemUtil.same(i.item, template)) {
+				i.buyPrice = buy;
+				i.sellPrice = sell;
+				updateItem(i);
+				return i;
+			}
+		}
+		return addItem(shop, template, amount, buy, sell);
+	}
+
 	public static void updateItem(AdminShopItem i) {
 		Database.get().updateAdminItem(i);
 	}
