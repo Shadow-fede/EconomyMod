@@ -23,8 +23,10 @@ import dev.economymod.util.ItemUtil;
 import dev.economymod.util.Msg;
 import dev.economymod.util.Perms;
 import dev.economymod.util.TimeUtil;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -65,7 +67,11 @@ public final class MarketCommands {
 				.stream().map(a -> String.valueOf(a.id)), b);
 	};
 
-	public static void register(CommandDispatcher<CommandSourceStack> d) {
+	/** Registry context for item arguments (set on every registration). */
+	private static CommandBuildContext buildContext;
+
+	public static void register(CommandDispatcher<CommandSourceStack> d, CommandBuildContext context) {
+		buildContext = context;
 		alias(d, MarketCommands::market, "market");
 		alias(d, MarketCommands::shops, "shops");
 		alias(d, MarketCommands::playerShop, "playershop", "pshop");
@@ -188,7 +194,71 @@ public final class MarketCommands {
 														.executes(ctx -> run(ctx, p -> addHeld(p, StringArgumentType.getString(ctx, "id"),
 																IntegerArgumentType.getInteger(ctx, "amount"),
 																StringArgumentType.getString(ctx, "buy"),
-																StringArgumentType.getString(ctx, "sell")))))))));
+																StringArgumentType.getString(ctx, "sell")))))))))
+				// /servershop set <id> <item> <amount> <buy> <sell>: works from the console too (bulk imports).
+				// Adds the item, or updates its prices if the shop already sells it in the same lot size.
+				.then(literal("set").requires(manage)
+						.then(argument("id", StringArgumentType.word()).suggests(ADMIN_SHOPS)
+								.then(argument("item", ItemArgument.item(buildContext))
+										.then(argument("amount", IntegerArgumentType.integer(1, 2304))
+												.then(argument("buy", StringArgumentType.word())
+														.then(argument("sell", StringArgumentType.word())
+																.executes(MarketCommands::setItem)))))))
+				// /servershop icon <id> <item>: sets the icon shown in the shop list
+				.then(literal("icon").requires(manage)
+						.then(argument("id", StringArgumentType.word()).suggests(ADMIN_SHOPS)
+								.then(argument("item", ItemArgument.item(buildContext))
+										.executes(ctx -> {
+											AdminShop s = AdminShopService.get(StringArgumentType.getString(ctx, "id"));
+											if (s == null) {
+												ctx.getSource().sendFailure(Component.literal("Unknown shop."));
+												return 0;
+											}
+											s.icon = ItemArgument.getItem(ctx, "item").createItemStack(1);
+											AdminShopService.update(s);
+											ctx.getSource().sendSuccess(() -> Msg.ok("Icon of '" + s.displayName + "' updated."), true);
+											return 1;
+										}))));
+	}
+
+	/** Parses a price argument: "0" or "-" = disabled, otherwise a positive amount; -1 if invalid. */
+	private static long price(String text) {
+		return text.equals("0") || text.equals("-") ? 0 : Eco.parse(text);
+	}
+
+	private static int setItem(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+		CommandSourceStack src = ctx.getSource();
+		if (!Eco.available()) {
+			src.sendFailure(Component.literal("Economy unavailable: Savs Common Economy is not loaded or the currency doesn't exist."));
+			return 0;
+		}
+		AdminShop s = AdminShopService.get(StringArgumentType.getString(ctx, "id"));
+		if (s == null) {
+			src.sendFailure(Component.literal("Unknown shop: " + StringArgumentType.getString(ctx, "id")));
+			return 0;
+		}
+		ItemStack item = ItemArgument.getItem(ctx, "item").createItemStack(1);
+		int amount = IntegerArgumentType.getInteger(ctx, "amount");
+		long buy = price(StringArgumentType.getString(ctx, "buy"));
+		long sell = price(StringArgumentType.getString(ctx, "sell"));
+		if (buy < 0 || sell < 0 || (buy == 0 && sell == 0)) {
+			src.sendFailure(Component.literal("Invalid prices (use 0 or - to disable buying or selling)."));
+			return 0;
+		}
+		if (buy > 0 && sell > buy) {
+			// Otherwise players could buy and sell back the same item for a profit
+			src.sendFailure(Component.literal("The sell price can't be higher than the buy price."));
+			return 0;
+		}
+		int before = s.items.size();
+		if (AdminShopService.upsertItem(s, item, amount, buy, sell) == null) {
+			src.sendFailure(Component.literal("The shop '" + s.displayName + "' is full."));
+			return 0;
+		}
+		String what = ItemUtil.describe(item, amount) + " in '" + s.displayName + "' (buy " + (buy > 0 ? Eco.format(buy) : "-")
+				+ ", sell " + (sell > 0 ? Eco.format(sell) : "-") + ")";
+		src.sendSuccess(() -> Msg.ok((s.items.size() > before ? "Added " : "Updated ") + what + "."), false);
+		return 1;
 	}
 
 	private static int createAdminShop(CommandContext<CommandSourceStack> ctx, String id, String display) {

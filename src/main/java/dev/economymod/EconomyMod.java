@@ -47,7 +47,7 @@ public class EconomyMod implements ModInitializer {
 			Database.close();
 		});
 
-		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> MarketCommands.register(dispatcher));
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> MarketCommands.register(dispatcher, registryAccess));
 
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
 			if (!ready) return;

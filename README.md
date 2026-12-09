@@ -20,6 +20,8 @@ The SQLite driver is bundled in the jar; the Common Economy API and fabric-permi
 | `/servershop` | server shops |
 | `/servershop open <id>` · `create <id> [name]` · `edit <id>` · `delete <id>` | server shop management (admin) |
 | `/servershop add <id> <amount> <buy> <sell>` | adds the item in your hand (`-` or `0` disables buying/selling) |
+| `/servershop set <id> <item> <amount> <buy> <sell>` | adds an item by id, or updates its prices if already listed; works from the console (e.g. `servershop set ores minecraft:diamond 1 1200 400`) |
+| `/servershop icon <id> <item>` | sets the icon shown in the shop list (console too) |
 | `/ah` (alias `/auction`) | auction house |
 | `/ah sell` · `/ah sell <price> <duration> [quantity]` | creates an auction (GUI, or quick with the item in hand; durations `30m`, `2h`, `1d12h`) |
 | `/ah view <id>` · `bid <id> <amount>` · `mine` · `cancel <id>` | details, bid, your auctions, cancellation |
@@ -48,6 +50,14 @@ The SQLite driver is bundled in the jar; the Common Economy API and fabric-permi
 - Admins: **Edit mode** button (or `/servershop edit <id>`): click an item in your inventory → editor with
   quantity, buy price and sell price (0 = disabled). On items: click = edit, Q / Shift + left = move,
   Shift + right = remove. Rename, icon and deletion from the bottom bar.
+- **Ready-made price list**: [`scripts/import-shop-prices.sh`](scripts/import-shop-prices.sh) creates 4 shops (ores, blocks,
+  farming, mobs) with 93 items. Sell prices are the median of four public price lists (EssentialsX, queengooborg, Roukaysa,
+  finndo77); buy price = sell × `BUY_MULT` (default 3). Storage blocks are exactly 9× their item, so no buy-craft-sell loop
+  makes a profit. Running it again only updates the prices.
+  ```
+  SERVER_DIR=/path/to/server ./scripts/import-shop-prices.sh rcon      # needs mcrcon and enable-rcon=true
+  ./scripts/import-shop-prices.sh screen minecraft                     # or: tmux <target>, print
+  ```
 
 ### Auctions
 - `/ah` → Auction house (filters: all / mine / my bids; sort by ending time, newest, price). Timers update every second.
