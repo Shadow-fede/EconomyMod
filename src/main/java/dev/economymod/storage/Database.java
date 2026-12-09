@@ -13,15 +13,15 @@ import java.sql.*;
 import java.util.*;
 
 /**
- * Persistenza su SQLite ({@code <mondo>/economymod/economy.db}).
+ * SQLite persistence ({@code <world>/economymod/economy.db}).
  * <ul>
- *     <li>ogni modifica è scritta subito (write-through) in transazione: un crash del server non fa perdere
- *     né oggetti in custodia né offerte, a differenza dei dati salvati solo all'autosave del mondo;</li>
- *     <li>modalità WAL: scritture rapide (pochi ms) eseguite sul thread del server, senza problemi di concorrenza;</li>
- *     <li>gli oggetti sono salvati come NBT binario con DataVersion (vedi {@link ItemCodec});</li>
- *     <li>lo schema è versionato con {@code PRAGMA user_version} per le migrazioni future.</li>
+ *     <li>every change is written immediately (write-through) in a transaction: a server crash loses
+ *     neither escrowed items nor bids, unlike data saved only at the world autosave;</li>
+ *     <li>WAL mode: fast writes (a few ms) run on the server thread, with no concurrency issues;</li>
+ *     <li>items are saved as binary NBT with DataVersion (see {@link ItemCodec});</li>
+ *     <li>the schema is versioned with {@code PRAGMA user_version} for future migrations.</li>
  * </ul>
- * Tutti i metodi vanno chiamati dal thread del server.
+ * All methods must be called from the server thread.
  */
 public final class Database {
 	private static final int SCHEMA_VERSION = 2;
@@ -57,7 +57,7 @@ public final class Database {
 		try {
 			Path dir = server.getWorldPath(LevelResource.ROOT).resolve("economymod");
 			Files.createDirectories(dir);
-			// Le librerie native di SQLite vengono estratte qui invece che nella cartella temporanea di sistema
+			// SQLite native libraries are extracted here instead of the system temp folder
 			Path natives = dir.resolve("natives");
 			Files.createDirectories(natives);
 			System.setProperty("org.sqlite.tmpdir", natives.toAbsolutePath().toString());
@@ -187,14 +187,14 @@ public final class Database {
 		});
 	}
 
-	// ---------------------------------------------------------------- utilità
+	// ---------------------------------------------------------------- utilities
 
 	@FunctionalInterface
 	public interface SqlAction {
 		void run() throws SQLException;
 	}
 
-	/** Esegue più scritture in un'unica transazione (tutto o niente). */
+	/** Runs several writes in a single transaction (all or nothing). */
 	public void transaction(SqlAction action) {
 		try {
 			boolean auto = conn.getAutoCommit();
@@ -277,7 +277,7 @@ public final class Database {
 		return ItemCodec.decode(rs.getBytes(column));
 	}
 
-	// ---------------------------------------------------------------- negozi dei giocatori
+	// ---------------------------------------------------------------- player shops
 
 	public List<PlayerShop> loadPlayerShops() {
 		Map<Long, PlayerShop> shops = new LinkedHashMap<>();
@@ -328,7 +328,7 @@ public final class Database {
 		update("DELETE FROM shop_listings WHERE id=?", id);
 	}
 
-	// ---------------------------------------------------------------- negozi globali
+	// ---------------------------------------------------------------- server shops
 
 	public List<AdminShop> loadAdminShops() {
 		Map<String, AdminShop> shops = new LinkedHashMap<>();
@@ -374,7 +374,7 @@ public final class Database {
 		update("DELETE FROM admin_shop_items WHERE id=?", id);
 	}
 
-	// ---------------------------------------------------------------- aste
+	// ---------------------------------------------------------------- auctions
 
 	private static Auction auction(ResultSet rs) throws SQLException {
 		return new Auction(rs.getLong("id"), uuid(rs.getString("seller")), rs.getString("seller_name"), item(rs, "item"),
@@ -397,7 +397,7 @@ public final class Database {
 				a.currentBid, a.bidder == null ? null : a.bidder.toString(), a.bidderName, a.bids, a.endsAt, a.status.name(), a.id);
 	}
 
-	// ---------------------------------------------------------------- oggetti da ritirare
+	// ---------------------------------------------------------------- collection box
 
 	public List<CollectionEntry> collection(UUID owner) {
 		return query("SELECT * FROM collection WHERE owner=? ORDER BY id", rs -> new CollectionEntry(rs.getLong("id"),
@@ -448,7 +448,7 @@ public final class Database {
 		return rows.size();
 	}
 
-	// ---------------------------------------------------------------- pagamenti in sospeso
+	// ---------------------------------------------------------------- pending payments
 
 	public void addPendingPayment(UUID owner, String ownerName, long amount, String reason) {
 		insert("INSERT INTO pending_payments(owner, owner_name, amount, reason, created) VALUES (?,?,?,?,?)",
@@ -464,7 +464,7 @@ public final class Database {
 		update("DELETE FROM pending_payments WHERE id=?", id);
 	}
 
-	// ---------------------------------------------------------------- registro transazioni
+	// ---------------------------------------------------------------- transaction log
 
 	public void log(String type, UUID actor, String actorName, UUID target, String targetName, String item, long quantity, long amount) {
 		if (!dev.economymod.config.ModConfig.get().logTransactions) return;

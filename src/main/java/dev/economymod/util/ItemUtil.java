@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-/** Operazioni sull'inventario principale del giocatore (36 slot: hotbar + zaino). */
+/** Operations on the player's main inventory (36 slots: hotbar + backpack). */
 public final class ItemUtil {
 	private ItemUtil() {}
 
@@ -16,7 +16,7 @@ public final class ItemUtil {
 		return ItemStack.isSameItemSameComponents(a, b);
 	}
 
-	/** Quanti oggetti identici (stesso tipo e componenti) ha il giocatore. */
+	/** How many identical items (same type and components) the player has. */
 	public static int count(ServerPlayer player, ItemStack template) {
 		Inventory inv = player.getInventory();
 		int n = 0;
@@ -27,7 +27,7 @@ public final class ItemUtil {
 		return n;
 	}
 
-	/** Rimuove fino a {@code amount} oggetti identici; restituisce quanti ne ha rimossi. */
+	/** Removes up to {@code amount} identical items; returns how many were removed. */
 	public static int remove(ServerPlayer player, ItemStack template, int amount) {
 		Inventory inv = player.getInventory();
 		int left = amount;
@@ -43,7 +43,7 @@ public final class ItemUtil {
 		return amount - left;
 	}
 
-	/** Quanti oggetti identici entrano nell'inventario. */
+	/** How many identical items fit in the inventory. */
 	public static int space(ServerPlayer player, ItemStack template) {
 		Inventory inv = player.getInventory();
 		int max = template.getMaxStackSize();
@@ -56,7 +56,7 @@ public final class ItemUtil {
 		return n;
 	}
 
-	/** Dà {@code amount} copie dell'oggetto; restituisce quante NON sono entrate nell'inventario. */
+	/** Gives {@code amount} copies of the item; returns how many did NOT fit in the inventory. */
 	public static int give(ServerPlayer player, ItemStack template, long amount) {
 		Inventory inv = player.getInventory();
 		int max = Math.max(1, template.getMaxStackSize());
@@ -67,7 +67,7 @@ public final class ItemUtil {
 			inv.add(stack);
 			int added = n - stack.getCount();
 			left -= added;
-			if (added < n) break; // inventario pieno
+			if (added < n) break; // inventory full
 		}
 		inv.setChanged();
 		return (int) Math.min(Integer.MAX_VALUE, left);
@@ -81,7 +81,7 @@ public final class ItemUtil {
 		return ModConfig.get().blacklistedItems.contains(id(stack));
 	}
 
-	/** Nome leggibile, es. "Diamante" o il nome personalizzato. */
+	/** Readable name, e.g. "Diamond" or the custom name. */
 	public static String name(ItemStack stack) {
 		return stack.getHoverName().getString();
 	}

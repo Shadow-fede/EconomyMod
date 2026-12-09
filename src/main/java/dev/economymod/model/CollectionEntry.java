@@ -4,7 +4,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.UUID;
 
-/** Oggetti in attesa di essere ritirati (aste vinte/scadute, scorte dei negozi, inventario pieno). */
+/** Items waiting to be collected (won/expired auctions, shop stock, full inventory). */
 public final class CollectionEntry {
 	public final long id;
 	public final UUID owner;

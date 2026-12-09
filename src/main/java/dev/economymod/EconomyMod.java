@@ -60,7 +60,7 @@ public class EconomyMod implements ModInitializer {
 			if (ready) TradeService.onDisconnect(handler.player);
 		});
 
-		// Le risposte alle richieste di input (prezzi, nomi) non vengono mostrate in chat
+		// Chat input answers (prices, names) are not shown in public chat
 		ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) ->
 				!ChatInput.handle(sender, message.signedContent()));
 

@@ -17,14 +17,14 @@ dependencies {
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	// API economia comune: solo per compilare. A runtime è fornita (jar-in-jar) da Savs Common Economy,
-	// includerne un'altra copia potrebbe sostituire quella di Savs.
+	// Common Economy API: compile only. At runtime it is provided (jar-in-jar) by Savs Common Economy;
+	// bundling another copy could replace Savs's one.
 	compileOnly "eu.pb4:common-economy-api:${project.common_economy_api_version}"
 
-	// API permessi di LuckPerms: solo per compilare, NON inclusa nel jar (la fornisce LuckPerms).
+	// LuckPerms permissions API: compile only, NOT bundled in the jar (LuckPerms provides it).
 	compileOnly "me.lucko:fabric-permissions-api:${project.fabric_permissions_api_version}"
 
-	// Database SQLite: incluso nel jar della mod (jar-in-jar).
+	// SQLite database: bundled in the mod jar (jar-in-jar).
 	implementation "org.xerial:sqlite-jdbc:${project.sqlite_jdbc_version}"
 	include "org.xerial:sqlite-jdbc:${project.sqlite_jdbc_version}"
 }

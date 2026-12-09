@@ -2,11 +2,11 @@ package dev.economymod.model;
 
 import net.minecraft.world.item.ItemStack;
 
-/** Offerta di un negozio giocatore: vende {@code amount} oggetti a {@code price}, prelevandoli dalla scorta. */
+/** Player shop listing: sells {@code amount} items for {@code price}, taking them from stock. */
 public final class ShopListing {
 	public final long id;
 	public final long shopId;
-	/** Oggetto venduto (quantità 1, con tutti i componenti). */
+	/** Item sold (count 1, with all its components). */
 	public final ItemStack item;
 	public int amount;
 	public long price;
@@ -23,7 +23,7 @@ public final class ShopListing {
 		this.position = position;
 	}
 
-	/** Lotti disponibili. */
+	/** Available lots. */
 	public long lots() {
 		return amount <= 0 ? 0 : stock / amount;
 	}

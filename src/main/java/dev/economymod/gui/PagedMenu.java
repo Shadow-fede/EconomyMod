@@ -8,8 +8,8 @@ import net.minecraft.world.item.Items;
 import java.util.List;
 
 /**
- * GUI a 6 righe con contenuto paginato (45 slot) e una barra di controllo in basso:
- * 45 = pagina precedente, 53 = pagina successiva, 46-52 liberi per i pulsanti della sottoclasse.
+ * 6-row GUI with paged content (45 slots) and a control bar at the bottom:
+ * 45 = previous page, 53 = next page, 46-52 free for the subclass buttons.
  */
 public abstract class PagedMenu<T> extends BaseMenu {
 	public static final int PAGE_SIZE = 45;
@@ -28,10 +28,10 @@ public abstract class PagedMenu<T> extends BaseMenu {
 
 	protected abstract void onEntryClick(T entry, Click click);
 
-	/** Pulsanti della barra inferiore (slot 46-52). */
+	/** Bottom bar buttons (slots 46-52). */
 	protected abstract void drawControls();
 
-	/** Testo mostrato al posto della lista vuota. */
+	/** Text shown instead of an empty list. */
 	protected String emptyText() {
 		return "Nothing to show";
 	}

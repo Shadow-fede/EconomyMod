@@ -19,8 +19,8 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import java.util.UUID;
 
 /**
- * /economymod check: diagnostica per gli admin. Controlla valuta, serializzazione degli oggetti e database
- * senza modificare i conti dei giocatori né i dati reali (le righe di prova vengono rimosse).
+ * /economymod check: admin diagnostics. Checks the currency, item serialization and the database
+ * without touching player balances or real data (the test rows are removed).
  */
 final class SelfTest {
 	private SelfTest() {}
@@ -28,7 +28,7 @@ final class SelfTest {
 	static int run(CommandSourceStack src) {
 		int ok = 0, fail = 0;
 
-		// 1. Valuta
+		// 1. Currency
 		if (Eco.available()) {
 			long raw = Eco.parse("12.50");
 			String back = Eco.format(raw);
@@ -40,7 +40,7 @@ final class SelfTest {
 			fail++;
 		}
 
-		// 2. Oggetti con componenti (nome, incantesimo, durabilità)
+		// 2. Items with components (name, enchantment, durability)
 		try {
 			ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
 			sword.set(DataComponents.CUSTOM_NAME, Component.literal("Test sword"));
@@ -55,7 +55,7 @@ final class SelfTest {
 			report(src, good, "Item serialization: " + data.length + " bytes, components " + (good ? "identical" : "DIFFERENT"));
 			if (good) ok++; else fail++;
 
-			// 3. Database: scrittura, lettura e rimozione di una riga di prova
+			// 3. Database: write, read and delete a test row
 			UUID fake = new UUID(0, 0xEC0L);
 			long id = Database.get().insertCollection(fake, sword, 3, "check");
 			var rows = Database.get().collection(fake);

@@ -6,13 +6,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Negozio creato da un giocatore. Le offerte sono ordinate per posizione. */
+/** Shop created by a player. Listings are sorted by position. */
 public final class PlayerShop {
 	public final long id;
 	public final UUID owner;
 	public String ownerName;
 	public String name;
-	/** Icona nella GUI (null = baule). */
+	/** GUI icon (null = chest). */
 	public ItemStack icon;
 	public final long created;
 	public final List<ShopListing> listings = new ArrayList<>();

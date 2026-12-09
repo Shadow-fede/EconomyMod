@@ -47,7 +47,7 @@ public final class TimeUtil {
 		return sec + "s";
 	}
 
-	/** Durata in minuti leggibile (per le opzioni dell'asta). */
+	/** Readable duration in minutes (for the auction options). */
 	public static String formatMinutes(long minutes) {
 		return format(minutes * 60_000L);
 	}

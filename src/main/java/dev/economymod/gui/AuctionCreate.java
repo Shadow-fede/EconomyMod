@@ -12,8 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Creazione di un'asta tramite l'editor: si sceglie l'oggetto dall'inventario, la quantità,
- * il prezzo di partenza e la durata.
+ * Auction creation through the editor: pick the item from the inventory, the quantity,
+ * the starting price and the duration.
  */
 public final class AuctionCreate {
 	private AuctionCreate() {}
@@ -22,7 +22,7 @@ public final class AuctionCreate {
 		open(player, ItemStack.EMPTY, 0);
 	}
 
-	/** Apre l'editor, eventualmente con un oggetto già selezionato (es. quello in mano). */
+	/** Opens the editor, optionally with an item already selected (e.g. the one in hand). */
 	public static void open(ServerPlayer player, ItemStack preselected, int quantity) {
 		ModConfig c = ModConfig.get();
 		if (!Perms.check(player, Perms.AUCTION_SELL, c.auctionSellPermissionLevel)) {

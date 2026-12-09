@@ -3,8 +3,8 @@ package dev.economymod.model;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Oggetto di un negozio globale. {@code buyPrice} = prezzo pagato dal giocatore per comprare un lotto,
- * {@code sellPrice} = importo ricevuto dal giocatore vendendo un lotto. 0 = operazione disattivata.
+ * Item of a server shop. {@code buyPrice} = price paid by the player to buy one lot,
+ * {@code sellPrice} = amount the player receives for selling one lot. 0 = disabled.
  */
 public final class AdminShopItem {
 	public final long id;

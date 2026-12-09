@@ -1,148 +1,148 @@
 # EconomyMod (Fabric, Minecraft 26.3)
 
-Mod **solo lato server** (i client vanilla possono collegarsi senza installarla) che gestisce l'economia del server:
-negozi dei giocatori, negozi globali gestiti dagli admin, casa d'aste e scambi tra giocatori, tutto con GUI. GUI, messaggi e comandi sono in inglese.
+A **server-side only** mod (vanilla clients can join without installing it) that runs the server economy:
+player shops, global shops managed by admins, an auction house and player-to-player trades, all with GUIs.
 
-**Requisiti** (cartella `mods/`): Fabric Loader ≥ 0.20.1, Fabric API, **Savs Common Economy** (fornisce la valuta tramite la
-Common Economy API di Patbox). Consigliato **LuckPerms** per permessi e limiti.
+**Requirements** (`mods/` folder): Fabric Loader ≥ 0.20.1, Fabric API, **Savs Common Economy** (provides the currency through
+Patbox's Common Economy API). **LuckPerms** is recommended for permissions and limits.
 
-Compilazione: `./gradlew build` → `build/libs/economymod-1.0.0.jar`.
-Il driver SQLite è incluso nel jar; la Common Economy API e la fabric-permissions-api **non** lo sono (le forniscono Savs e LuckPerms).
+Build: `./gradlew build` → `build/libs/economymod-1.0.0.jar`.
+The SQLite driver is bundled in the jar; the Common Economy API and fabric-permissions-api are **not** (Savs and LuckPerms provide them).
 
-## Comandi
+## Commands
 
-| Comando | Descrizione |
+| Command | Description |
 |---|---|
-| `/market` | hub: saldo, negozi, negozio del server, aste, Collection box |
-| `/shops [player]` | sfoglia i negozi dei giocatori (o quelli di un giocatore) |
-| `/playershop` (alias `/pshop`) | i tuoi negozi (My shops) |
-| `/playershop create <name>` · `manage [name]` · `delete <name>` · `open <player>` | gestione dei negozi |
-| `/servershop` | negozi del server |
-| `/servershop open <id>` · `create <id> [name]` · `edit <id>` · `delete <id>` | gestione dei negozi del server (admin) |
-| `/servershop add <id> <amount> <buy> <sell>` | aggiunge l'oggetto in mano (`-` o `0` disattiva acquisto/vendita) |
-| `/ah` (alias `/auction`) | casa d'aste |
-| `/ah sell` · `/ah sell <price> <duration> [quantity]` | crea un'asta (GUI, oppure rapida con l'oggetto in mano; durate `30m`, `2h`, `1d12h`) |
-| `/ah view <id>` · `bid <id> <amount>` · `mine` · `cancel <id>` | dettagli, offerta, le tue aste, annullamento |
-| `/trade [player]` · `accept [player]` · `deny [player]` · `cancel` | scambio diretto di oggetti e denaro tra due giocatori |
-| `/collect` | Collection box: oggetti da ritirare |
-| `/economymod reload` · `log [player]` · `check` | ricarica config, registro transazioni, diagnostica (valuta, oggetti, database) |
+| `/market` | hub: balance, shops, server shop, auctions, collection box |
+| `/shops [player]` | browse player shops (or one player's shops) |
+| `/playershop` (alias `/pshop`) | your shops (My shops) |
+| `/playershop create <name>` · `manage [name]` · `delete <name>` · `open <player>` | shop management |
+| `/servershop` | server shops |
+| `/servershop open <id>` · `create <id> [name]` · `edit <id>` · `delete <id>` | server shop management (admin) |
+| `/servershop add <id> <amount> <buy> <sell>` | adds the item in your hand (`-` or `0` disables buying/selling) |
+| `/ah` (alias `/auction`) | auction house |
+| `/ah sell` · `/ah sell <price> <duration> [quantity]` | creates an auction (GUI, or quick with the item in hand; durations `30m`, `2h`, `1d12h`) |
+| `/ah view <id>` · `bid <id> <amount>` · `mine` · `cancel <id>` | details, bid, your auctions, cancellation |
+| `/trade [player]` · `accept [player]` · `deny [player]` · `cancel` | direct exchange of items and money between two players |
+| `/collect` | collection box: items waiting to be collected |
+| `/economymod reload` · `log [player]` · `check` | reload the config, transaction log, diagnostics (currency, items, database) |
 
-`/shop`, `/sell` e `/worth` restano a Savs Common Economy, che li usa per i suoi negozi a baule.
+`/shop`, `/sell` and `/worth` are left to Savs Common Economy, which uses them for its chest shops.
 
-## Sezioni
+## Sections
 
-### Negozi dei giocatori
-- `/playershop` → i tuoi negozi: crea (nome in chat), gestisci, elimina (Shift + clic destro).
-- **Gestione** (`/playershop manage [name]`): clicca un oggetto del tuo inventario → editor con quantità per lotto e prezzo →
-  l'offerta viene creata **con scorta 0**. Le scorte si inseriscono **dopo**: clic sinistro sull'offerta = rifornisci
-  con gli oggetti identici che hai nell'inventario.
-  Sulle offerte: clic sinistro = rifornisci, clic destro = ritira una pila, Shift + sinistro = modifica, Q = sposta, Shift + destro = rimuovi.
-  Pulsanti per rinominare (Rename), cambiare icona (Change icon, poi clic su un oggetto dell'inventario), vedere la vetrina, eliminare.
-- **Acquisto** (`/shops [player]`): clic sinistro = 1 lotto, Shift + sinistro = circa una pila, clic destro = quantità scritta in chat.
-  Il ricavato va subito al proprietario, anche se è offline. Gli oggetti che non entrano nell'inventario vanno nella Collection box.
-- Gli oggetti sono confrontati con tutti i componenti (incantesimi, nome, durabilità...): si vende esattamente ciò che si vede.
+### Player shops
+- `/playershop` → your shops: create (name typed in chat), manage, delete (Shift + right-click).
+- **Management** (`/playershop manage [name]`): click an item in your inventory → editor with items per lot and price →
+  the listing is created **with 0 stock**. Stock is added **afterwards**: left-click the listing to restock it
+  with the identical items in your inventory.
+  On listings: left-click = restock, right-click = take back a stack, Shift + left = edit, Q = move, Shift + right = remove.
+  Buttons to rename (Rename), change the icon (Change icon, then click an item in your inventory), preview the shop, delete it.
+- **Buying** (`/shops [player]`): left-click = 1 lot, Shift + left = about a stack, right-click = quantity typed in chat.
+  The proceeds go to the owner immediately, even when offline. Items that don't fit in the inventory go to the collection box.
+- Items are compared with all their components (enchantments, name, durability...): you get exactly what you see.
 
-### Negozi globali (admin)
-- `/servershop` → categorie; clic per aprirle. Clic sinistro = compra, Shift + sinistro = compra una pila,
-  clic destro = vendi un lotto, Shift + destro = vendi tutto. Scorte infinite.
-- Admin: pulsante **Edit mode** (o `/servershop edit <id>`): clic su un oggetto dell'inventario → editor con
-  quantità, prezzo di acquisto e di vendita (0 = disattivato). Sugli oggetti: clic = modifica, Q / Shift + sinistro = sposta,
-  Shift + destro = rimuovi. Rinomina, icona ed eliminazione dalla barra in basso.
+### Server shops (admin)
+- `/servershop` → categories; click to open one. Left-click = buy, Shift + left = buy a stack,
+  right-click = sell one lot, Shift + right = sell everything. Infinite stock.
+- Admins: **Edit mode** button (or `/servershop edit <id>`): click an item in your inventory → editor with
+  quantity, buy price and sell price (0 = disabled). On items: click = edit, Q / Shift + left = move,
+  Shift + right = remove. Rename, icon and deletion from the bottom bar.
 
-### Aste
-- `/ah` → Auction house (filtri: tutte / mie / mie offerte; ordinamento per scadenza, novità, prezzo). Tempi aggiornati ogni secondo.
-- **Creazione** (`/ah sell` o pulsante "Create an auction"): clic su un oggetto dell'inventario (clic = la pila, Shift = tutti gli
-  oggetti identici, clic destro ripetuto = somma), quantità, prezzo di partenza (pulsanti ±, Shift = ×100, oppure importo esatto in chat)
-  e durata.
-- Gli oggetti vengono custoditi dalla mod. Ogni offerta preleva subito il denaro; chi viene superato è rimborsato all'istante.
-  Anti-cecchino: un'offerta negli ultimi `auctionAntiSnipeSeconds` prolunga l'asta.
-- A fine asta: il vincitore trova gli oggetti nella Collection box, il venditore riceve il denaro meno `auctionTaxPercent`.
-  Senza offerte gli oggetti tornano al venditore. Il venditore può annullare solo se non ci sono offerte (i moderatori sempre, con rimborso).
+### Auctions
+- `/ah` → Auction house (filters: all / mine / my bids; sort by ending time, newest, price). Timers update every second.
+- **Creation** (`/ah sell` or the "Create an auction" button): click an item in your inventory (click = that stack, Shift = all
+  identical items, repeated right-click = add up), quantity, starting price (± buttons, Shift = ×100, or an exact amount in chat)
+  and duration.
+- The items are held by the mod. Every bid withdraws the money immediately; an outbid player is refunded at once.
+  Anti-snipe: a bid in the last `auctionAntiSnipeSeconds` extends the auction.
+- When the auction ends: the winner finds the items in the collection box, the seller receives the money minus `auctionTaxPercent`.
+  With no bids the items go back to the seller. The seller can cancel only while there are no bids (moderators always, with a refund).
 
-### Scambi tra giocatori
-- `/trade <player>` invia una richiesta (scade dopo `tradeRequestTimeoutSeconds`); l'altro giocatore riceve in chat i pulsanti
-  **Accept** / **Decline** (`/trade accept [player]`, `/trade deny [player]`). `/trade` senza argomenti apre l'elenco dei giocatori
-  online (anche dal pulsante "Trade with a player" in `/market`). `/trade cancel` ritira la richiesta o annulla lo scambio.
-  Se due giocatori si mandano la richiesta a vicenda, lo scambio parte subito.
-- **GUI**: a sinistra la tua offerta (20 slot), a destra quella dell'altro. Clic su un oggetto dell'inventario = offri la pila
-  (clic destro = un oggetto alla volta); clic su un tuo oggetto offerto = riprendilo. Lingotto d'oro = denaro offerto
-  (clic sinistro = importo in chat, destro = azzera).
-- **Conferma**: entrambi premono "Click when ready"; parte un conto alla rovescia di `tradeCountdownSeconds` e poi lo scambio avviene
-  tutto insieme. **Qualsiasi modifica alle offerte annulla entrambe le conferme** (anti-truffa).
-- Chiudere la GUI, disconnettersi, morire o lo spegnimento del server annullano lo scambio: gli oggetti tornano al proprietario
-  (o nella Collection box se non è online/l'inventario è pieno).
-- Gli oggetti offerti sono custoditi nel database (`trade_escrow`): dopo un crash vengono restituiti nella Collection box all'avvio.
-  Il denaro viene prelevato solo al completamento. Ogni scambio è registrato (`TRADE_ITEM`, `TRADE_MONEY` in `/economymod log`).
+### Player-to-player trades
+- `/trade <player>` sends a request (it expires after `tradeRequestTimeoutSeconds`); the other player gets **Accept** /
+  **Decline** buttons in chat (`/trade accept [player]`, `/trade deny [player]`). `/trade` with no arguments opens the list of
+  online players (also available from the "Trade with a player" button in `/market`). `/trade cancel` withdraws the request or
+  cancels the trade. If two players send each other a request, the trade starts right away.
+- **GUI**: your offer on the left (20 slots), the other player's on the right. Click an item in your inventory = offer the stack
+  (right-click = one item at a time); click one of your offered items = take it back. Gold ingot = money offered
+  (left-click = type the amount in chat, right-click = reset to zero).
+- **Confirmation**: both players press "Click when ready"; a `tradeCountdownSeconds` countdown starts and then everything is
+  exchanged at once. **Any change to either offer resets both confirmations** (anti-scam).
+- Closing the GUI, disconnecting, dying or the server stopping cancels the trade: items go back to their owner
+  (or to the collection box if they're offline or their inventory is full).
+- Offered items are held in the database (`trade_escrow`): after a crash they are returned to the collection box at startup.
+  Money is only withdrawn when the trade completes. Every trade is logged (`TRADE_ITEM`, `TRADE_MONEY` in `/economymod log`).
 
 ### Collection box
-`/collect`: aste vinte o scadute, scorte di negozi eliminati, acquisti che non entravano nell'inventario. All'accesso viene ricordato.
+`/collect`: won or expired auctions, stock of deleted shops, purchases that didn't fit in the inventory. A reminder is shown on login.
 
-## Permessi (LuckPerms)
-Se un nodo non è impostato vale il livello op di fallback indicato (modificabile in config: 0 = tutti, 1‑4 = op, 5 = nessuno).
+## Permissions (LuckPerms)
+If a node is not set, the listed fallback op level applies (configurable: 0 = everyone, 1‑4 = op, 5 = nobody).
 
-| Nodo | Cosa consente | Fallback |
+| Node | Allows | Fallback |
 |---|---|---|
-| `economymod.market` | `/market`, `/collect` | tutti |
-| `economymod.shop.use` | sfogliare e comprare dai negozi dei giocatori | tutti |
-| `economymod.shop.create` | creare e gestire i propri negozi | tutti |
-| `economymod.shop.admin` | gestire/eliminare i negozi di chiunque | op 3 |
-| `economymod.adminshop.use` | comprare/vendere nei negozi del server | tutti |
-| `economymod.adminshop.manage` | creare e modificare i negozi del server | op 3 |
-| `economymod.auction.use` | vedere le aste e fare offerte | tutti |
-| `economymod.auction.sell` | creare aste | tutti |
-| `economymod.auction.admin` | annullare qualsiasi asta | op 3 |
-| `economymod.trade` | scambiare con altri giocatori (`/trade`) | tutti |
+| `economymod.market` | `/market`, `/collect` | everyone |
+| `economymod.shop.use` | browsing and buying from player shops | everyone |
+| `economymod.shop.create` | creating and managing your own shops | everyone |
+| `economymod.shop.admin` | managing/deleting anyone's shops | op 3 |
+| `economymod.adminshop.use` | buying/selling in server shops | everyone |
+| `economymod.adminshop.manage` | creating and editing server shops | op 3 |
+| `economymod.auction.use` | viewing auctions and bidding | everyone |
+| `economymod.auction.sell` | creating auctions | everyone |
+| `economymod.auction.admin` | cancelling any auction | op 3 |
+| `economymod.trade` | trading with other players (`/trade`) | everyone |
 | `economymod.admin` | `/economymod reload`, `/economymod log [player]`, `/economymod check` | op 3 |
-| `economymod.bypass.shoplimit` | negozi (100) e offerte (225) illimitati | op 4 |
-| `economymod.bypass.auctionlimit` | aste attive illimitate (100) | op 4 |
+| `economymod.bypass.shoplimit` | unlimited shops (100) and listings (225) | op 4 |
+| `economymod.bypass.auctionlimit` | unlimited active auctions (100) | op 4 |
 
-### Limiti per gruppo/giocatore
-Numero di negozi, offerte per negozio e aste attive si impostano con le meta di LuckPerms:
+### Per-group / per-player limits
+The number of shops, listings per shop and active auctions is set with LuckPerms meta:
 ```
 /lp group default meta set economymod.max-shops 1
 /lp group vip meta set economymod.max-shops 3
 /lp group vip meta set economymod.max-listings 54
 /lp user Steve meta set economymod.max-auctions 10
 ```
-oppure con nodi numerici (vale il numero più alto a `true`): `economymod.shops.<n>`, `economymod.listings.<n>`, `economymod.auctions.<n>`.
-Priorità: nodo di bypass → meta → nodo numerico più alto → valore in config (`maxShopsPerPlayer`, `maxListingsPerShop`, `maxAuctionsPerPlayer`).
+or with numeric nodes (the highest one set to `true` wins): `economymod.shops.<n>`, `economymod.listings.<n>`, `economymod.auctions.<n>`.
+Priority: bypass node → meta → highest numeric node → config value (`maxShopsPerPlayer`, `maxListingsPerShop`, `maxAuctionsPerPlayer`).
 
-## Configurazione — `config/economymod.json`
-Gli importi sono testo (`"10"`, `"2.50"`), convertiti dalla valuta stessa. In gioco e in config i decimali si possono
-scrivere con la virgola o con il punto (`12,50` = `12.50`); niente separatori delle migliaia ambigui come `1.000`.
+## Configuration — `config/economymod.json`
+Amounts are text (`"10"`, `"2.50"`), parsed by the currency itself. In game and in the config, decimals can be written
+with a comma or a dot (`12,50` = `12.50`); avoid ambiguous thousands separators such as `1.000`.
 
-| Chiave | Default | Descrizione |
+| Key | Default | Description |
 |---|---|---|
-| `economyProvider`, `currency` | `savs_common_economy`, `savs_common_economy:dollar` | provider e valuta della Common Economy API |
-| `maxShopsPerPlayer`, `maxListingsPerShop` | 1, 27 | limiti di base dei negozi |
-| `shopCreationCost` | `"0"` | costo di creazione di un negozio |
-| `shopTaxPercent` | 0 | tassa sulle vendite dei negozi |
-| `maxStockPerListing` | 100000 | scorta massima per offerta |
-| `maxAuctionsPerPlayer` | 3 | aste attive per giocatore |
-| `auctionDurationsMinutes` | 30 m … 3 g | durate selezionabili nella GUI |
-| `auctionMin/MaxDurationMinutes` | 10, 10080 | limiti della durata (anche da comando) |
-| `auctionMin/MaxStartPrice` | `"1"`, `"100000000"` | limiti del prezzo di partenza |
-| `auctionListingFee` | `"0"` | tassa fissa di inserzione |
-| `auctionTaxPercent` | 5 | trattenuta sul ricavato dell'asta |
-| `auctionMinBidIncrementPercent`, `auctionMinBidIncrement` | 5, `"1"` | rilancio minimo (il maggiore dei due) |
-| `auctionAntiSnipeSeconds` | 30 | prolungamento anti-cecchino (0 = off) |
-| `auctionMaxQuantity` | 2304 | oggetti massimi per asta |
-| `auctionBroadcast` | true | annuncia le nuove aste in chat |
-| `tradeRequestTimeoutSeconds`, `tradeCountdownSeconds` | 60, 3 | scadenza delle richieste di scambio e conto alla rovescia finale |
-| `tradeMaxDistance` | 0 | distanza massima per avviare uno scambio (0 = illimitata, anche tra dimensioni) |
-| `tradeRespectBlacklist` | true | applica `blacklistedItems` anche agli scambi |
-| `blacklistedItems` | bedrock, barrier, … | oggetti non vendibili/astabili |
-| `logTransactions`, `chatInputTimeoutSeconds` | true, 60 | registro e timeout dell'input in chat (scrivi `cancel` per annullare) |
-| `*PermissionLevel` | vedi tabella permessi | livelli op di fallback |
+| `economyProvider`, `currency` | `savs_common_economy`, `savs_common_economy:dollar` | Common Economy API provider and currency |
+| `maxShopsPerPlayer`, `maxListingsPerShop` | 1, 27 | base shop limits |
+| `shopCreationCost` | `"0"` | cost of creating a shop |
+| `shopTaxPercent` | 0 | tax on shop sales |
+| `maxStockPerListing` | 100000 | maximum stock per listing |
+| `maxAuctionsPerPlayer` | 3 | active auctions per player |
+| `auctionDurationsMinutes` | 30 m … 3 d | durations selectable in the GUI |
+| `auctionMin/MaxDurationMinutes` | 10, 10080 | duration limits (commands too) |
+| `auctionMin/MaxStartPrice` | `"1"`, `"100000000"` | starting price limits |
+| `auctionListingFee` | `"0"` | flat listing fee |
+| `auctionTaxPercent` | 5 | cut taken from the auction proceeds |
+| `auctionMinBidIncrementPercent`, `auctionMinBidIncrement` | 5, `"1"` | minimum bid increment (the greater of the two) |
+| `auctionAntiSnipeSeconds` | 30 | anti-snipe extension (0 = off) |
+| `auctionMaxQuantity` | 2304 | maximum items per auction |
+| `auctionBroadcast` | true | announces new auctions in chat |
+| `tradeRequestTimeoutSeconds`, `tradeCountdownSeconds` | 60, 3 | trade request expiry and final countdown |
+| `tradeMaxDistance` | 0 | maximum distance to start a trade (0 = unlimited, across dimensions too) |
+| `tradeRespectBlacklist` | true | applies `blacklistedItems` to trades too |
+| `blacklistedItems` | bedrock, barrier, … | items that can't be sold or auctioned |
+| `logTransactions`, `chatInputTimeoutSeconds` | true, 60 | transaction log and chat input timeout (type `cancel` to abort) |
+| `*PermissionLevel` | see the permissions table | fallback op levels |
 
-`/economymod reload` ricarica il file.
+`/economymod reload` reloads the file.
 
-## Memorizzazione dei dati — `<mondo>/economymod/economy.db` (SQLite)
-- **Scrittura immediata e transazionale**: ogni acquisto, offerta o modifica è salvato subito (WAL). Un crash del server non fa
-  perdere oggetti in custodia né offerte già pagate, a differenza dei dati salvati solo all'autosave del mondo.
-- **Oggetti completi**: gli ItemStack sono salvati come NBT binario con tutti i componenti e la DataVersion di Minecraft;
-  dopo un aggiornamento del gioco vengono convertiti con il DataFixer vanilla.
-- **Denaro mai perso**: se un versamento a un giocatore fallisce viene salvato tra i pagamenti in sospeso e riprovato al suo accesso.
-- Tabelle: `player_shops`, `shop_listings`, `admin_shops`, `admin_shop_items`, `auctions` (anche lo storico), `collection`, `trade_escrow`,
-  `pending_payments`, `transactions` (registro consultabile con `/economymod log`). Schema versionato per le migrazioni.
-- I dati sono tenuti in memoria e letti all'avvio, quindi le GUI non interrogano il database a ogni clic.
+## Data storage — `<world>/economymod/economy.db` (SQLite)
+- **Immediate, transactional writes**: every purchase, bid or change is saved right away (WAL). A server crash doesn't lose
+  escrowed items or bids already paid, unlike data saved only at the world autosave.
+- **Complete items**: ItemStacks are saved as binary NBT with all their components and the Minecraft DataVersion;
+  after a game update they are converted with the vanilla DataFixer.
+- **Money is never lost**: if a payment to a player fails, it is saved as a pending payment and retried when they log in.
+- Tables: `player_shops`, `shop_listings`, `admin_shops`, `admin_shop_items`, `auctions` (history too), `collection`, `trade_escrow`,
+  `pending_payments`, `transactions` (log viewable with `/economymod log`). The schema is versioned for migrations.
+- Data is kept in memory and loaded at startup, so the GUIs don't query the database on every click.

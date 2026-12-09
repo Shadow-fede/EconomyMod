@@ -12,14 +12,14 @@ import java.util.function.IntSupplier;
 import java.util.function.Predicate;
 
 /**
- * Controllo permessi: prima chiede a LuckPerms (tramite fabric-permissions-api, se installata);
- * se il nodo non è impostato usa il livello op di fallback dalla config
- * (0 = tutti, 1-4 = livelli op, 5 = nessuno).
+ * Permission check: first asks LuckPerms (through fabric-permissions-api, if installed);
+ * if the node is not set it uses the fallback op level from the config
+ * (0 = everyone, 1-4 = op levels, 5 = nobody).
  */
 public final class Perms {
 	private Perms() {}
 
-	// --- Nodi ---
+	// --- Nodes ---
 	public static final String MARKET = "economymod.market";
 	public static final String SHOP_USE = "economymod.shop.use";
 	public static final String SHOP_CREATE = "economymod.shop.create";
@@ -34,7 +34,7 @@ public final class Perms {
 	public static final String BYPASS_SHOP_LIMIT = "economymod.bypass.shoplimit";
 	public static final String BYPASS_AUCTION_LIMIT = "economymod.bypass.auctionlimit";
 
-	// --- Limiti (meta LuckPerms e nodi numerici) ---
+	// --- Limits (LuckPerms meta and numeric nodes) ---
 	public static final String MAX_SHOPS_OPTION = "economymod.max-shops";
 	public static final String SHOPS_NODE_PREFIX = "economymod.shops.";
 	public static final String MAX_AUCTIONS_OPTION = "economymod.max-auctions";
@@ -42,7 +42,7 @@ public final class Perms {
 	public static final String MAX_LISTINGS_OPTION = "economymod.max-listings";
 	public static final String LISTINGS_NODE_PREFIX = "economymod.listings.";
 
-	/** true se fabric-permissions-api è caricata (di solito fornita da LuckPerms). */
+	/** true if fabric-permissions-api is loaded (usually provided by LuckPerms). */
 	public static final boolean API_PRESENT = FabricLoader.getInstance().isModLoaded("fabric-permissions-api-v0");
 
 	public static boolean hasLevel(PermissionSet set, int level) {
@@ -67,24 +67,24 @@ public final class Perms {
 		return v != TriState.DEFAULT ? v.get() : hasLevel(player.permissions(), fallbackLevel);
 	}
 
-	/** Valore esplicito del nodo (TRUE/FALSE) o DEFAULT se non impostato. */
+	/** Explicit value of the node (TRUE/FALSE) or DEFAULT if not set. */
 	public static TriState value(ServerPlayer player, String node) {
 		return API_PRESENT ? PermissionBridge.value(player, node) : TriState.DEFAULT;
 	}
 
-	/** Opzione/meta del gestore permessi (es. meta LuckPerms), vuota se non impostata. */
+	/** Option/meta from the permission manager (e.g. LuckPerms meta), empty if not set. */
 	public static Optional<String> option(ServerPlayer player, String key) {
 		return API_PRESENT ? PermissionBridge.option(player, key) : Optional.empty();
 	}
 
-	/** Predicato valutato ogni volta, così i cambi di config/permessi hanno effetto subito. */
+	/** Predicate evaluated every time, so config/permission changes take effect immediately. */
 	public static Predicate<CommandSourceStack> require(String node, IntSupplier fallbackLevel) {
 		return src -> check(src, node, fallbackLevel.getAsInt());
 	}
 
 	/**
-	 * Limite numerico configurabile da LuckPerms. Ordine di priorità:
-	 * nodo di bypass → meta {@code optionKey} → nodo {@code nodePrefix<n>} più alto a true → valore della config.
+	 * Numeric limit configurable through LuckPerms. Priority order:
+	 * bypass node → meta {@code optionKey} → highest {@code nodePrefix<n>} node set to true → config value.
 	 */
 	public static int limit(ServerPlayer player, String bypassNode, int bypassLevel, String optionKey,
 							String nodePrefix, int configValue, int cap) {
@@ -93,7 +93,7 @@ public final class Perms {
 			try {
 				return Math.clamp(Integer.parseInt(v.trim()), 0, cap);
 			} catch (NumberFormatException e) {
-				return null; // valore non numerico: ignorato
+				return null; // non-numeric value: ignored
 			}
 		});
 		if (meta.isPresent()) return meta.get();
